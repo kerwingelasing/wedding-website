@@ -9,8 +9,7 @@ import { firebaseConfig } from './src/firebase-config.js';
 // so the couple's names, date and place have to be written into the HTML at build time.
 // Production builds read the live wedding details (config/content, public) so the preview matches
 // what the couple saved on the dashboard; changes they make later show in previews after the next
-// deploy. If Firestore can't be reached, the defaults in content.js are used; if App Check refuses
-// the read, the build stops instead (see readConfigDoc).
+// deploy. If Firestore can't be reached, the defaults in content.js are used.
 
 // Firestore's REST format wraps every value ({ stringValue: 'x' }, { mapValue: { fields } }, ...).
 function fromRest(v) {
@@ -27,58 +26,34 @@ function fromRest(v) {
 }
 const fieldsFromRest = (fields = {}) => Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, fromRest(v)]));
 
-// Reads one config doc over Firestore's REST API, like any visitor would. Once App Check is
-// enforced, anonymous reads are rejected; then the build trades the private debug token in .env
-// (APPCHECK_DEBUG_TOKEN, registered in the console under App Check > Manage debug tokens) for an
-// App Check token. Returns null when the doc doesn't exist.
-let appCheckToken;
-async function readConfigDoc(name, env) {
-  const { projectId, appId, apiKey } = firebaseConfig;
-  const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/config/${name}`;
-  const get = (headers = {}) => fetch(url, { headers, signal: AbortSignal.timeout(8000) });
-
-  let res = await get();
-  if ((res.status === 401 || res.status === 403) && env.APPCHECK_DEBUG_TOKEN) {
-    appCheckToken ??= (async () => {
-      const ex = await fetch(
-        `https://firebaseappcheck.googleapis.com/v1/projects/${projectId}/apps/${appId}:exchangeDebugToken?key=${apiKey}`,
-        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ debugToken: env.APPCHECK_DEBUG_TOKEN }), signal: AbortSignal.timeout(8000) },
-      );
-      if (!ex.ok) throw new Error(`App Check debug token was refused (HTTP ${ex.status}); check APPCHECK_DEBUG_TOKEN in .env`);
-      return (await ex.json()).token;
-    })();
-    res = await get({ 'X-Firebase-AppCheck': await appCheckToken });
-  }
+// Reads one config doc (public) over Firestore's REST API, like any visitor would.
+// Returns null when the doc doesn't exist.
+async function readConfigDoc(name) {
+  const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/config/${name}`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
   if (res.status === 404) return null;
-  if (res.status === 401 || res.status === 403) {
-    // Don't quietly publish placeholder names: stop the build so the deploy doesn't go out.
-    throw new Error(`Firestore refused to share config/${name} (HTTP ${res.status}). App Check is probably enforced: `
-      + 'add APPCHECK_DEBUG_TOKEN to .env (see .env.example), then build again.');
-  }
-  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { soft: true });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return fieldsFromRest((await res.json()).fields);
 }
 
-// Network trouble falls back to the defaults with a warning; an App Check refusal stops the build.
-async function liveContent(env) {
+// If Firestore can't be reached, the defaults are used with a warning.
+async function liveContent() {
   try {
-    const c = mergeContent(await readConfigDoc('content', env));
+    const c = mergeContent(await readConfigDoc('content'));
     console.log(`Link preview: ${c.couple.first} & ${c.couple.second} (live wedding details)`);
     return c;
   } catch (ex) {
-    if (/refused/.test(ex.message)) throw ex;
     console.warn(`Link preview: couldn't read the live wedding details (${ex.message}); using the defaults in content.js.`);
     return mergeContent(null);
   }
 }
 
 // The saved site look (config/site.theme), so the preview image uses the same colors.
-async function liveLook(env) {
+async function liveLook() {
   try {
-    const theme = (await readConfigDoc('site', env))?.theme;
+    const theme = (await readConfigDoc('site'))?.theme;
     return ['blush', 'golden', 'garden'].includes(theme) ? theme : 'blush';
-  } catch (ex) {
-    if (/refused/.test(ex.message)) throw ex;
+  } catch {
     return 'blush';
   }
 }
@@ -111,15 +86,14 @@ const ogImage = (c, look) => ({
   },
 });
 
-async function plugins(command, mode) {
+async function plugins(command) {
   if (command !== 'build' || process.env.VITEST) return [htmlContent(mergeContent(null))];
-  const env = loadEnv(mode, process.cwd(), ''); // .env values, including the non-VITE_ debug token
-  const [c, look] = await Promise.all([liveContent(env), liveLook(env)]);
+  const [c, look] = await Promise.all([liveContent(), liveLook()]);
   return [htmlContent(c), ogImage(c, look)];
 }
 
-export default defineConfig(async ({ command, mode }) => ({
-  plugins: await plugins(command, mode),
+export default defineConfig(async ({ command }) => ({
+  plugins: await plugins(command),
   test: {
     include: ['tests/**/*.test.js'],
     testTimeout: 20000,

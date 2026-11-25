@@ -232,9 +232,3 @@ footer .sig::after{width:160px;margin-top:12px;background-size:56px 1px,56px 1px
 @media (max-width:520px){
   #site section.s{padding-inline:16px}
 }
-
-/* App Check uses reCAPTCHA v3. Its floating badge is hidden; Google allows that when this note
-   is shown instead (firebase.js unhides it once App Check is on). */
-.grecaptcha-badge{visibility:hidden}
-.recaptcha-note{font-size:12px;color:var(--muted);max-width:46ch;margin:16px auto 0;text-align:center}
-.recaptcha-note a{color:inherit}
