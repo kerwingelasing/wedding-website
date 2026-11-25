@@ -1,14 +1,16 @@
 import { resolve } from 'node:path';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import { readFileSync } from 'node:fs';
 import { longDate, mergeContent } from './src/content.js';
 import { renderOgImage } from './scripts/og-image.mjs';
+import { firebaseConfig } from './src/firebase-config.js';
 
 // Link previews (Messenger, Viber, Facebook) read only the raw HTML and never run JavaScript,
 // so the couple's names, date and place have to be written into the HTML at build time.
 // Production builds read the live wedding details (config/content, public) so the preview matches
 // what the couple saved on the dashboard; changes they make later show in previews after the next
-// deploy. If Firestore can't be reached, the defaults in content.js are used.
+// deploy. If Firestore can't be reached, the defaults in content.js are used; if App Check refuses
+// the read, the build stops instead (see readConfigDoc).
 
 // Firestore's REST format wraps every value ({ stringValue: 'x' }, { mapValue: { fields } }, ...).
 function fromRest(v) {
@@ -25,38 +27,66 @@ function fromRest(v) {
 }
 const fieldsFromRest = (fields = {}) => Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, fromRest(v)]));
 
-async function liveContent() {
+// Reads one config doc over Firestore's REST API, like any visitor would. Once App Check is
+// enforced, anonymous reads are rejected; then the build trades the private debug token in .env
+// (APPCHECK_DEBUG_TOKEN, registered in the console under App Check > Manage debug tokens) for an
+// App Check token. Returns null when the doc doesn't exist.
+let appCheckToken;
+async function readConfigDoc(name, env) {
+  const { projectId, appId, apiKey } = firebaseConfig;
+  const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/config/${name}`;
+  const get = (headers = {}) => fetch(url, { headers, signal: AbortSignal.timeout(8000) });
+
+  let res = await get();
+  if ((res.status === 401 || res.status === 403) && env.APPCHECK_DEBUG_TOKEN) {
+    appCheckToken ??= (async () => {
+      const ex = await fetch(
+        `https://firebaseappcheck.googleapis.com/v1/projects/${projectId}/apps/${appId}:exchangeDebugToken?key=${apiKey}`,
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ debugToken: env.APPCHECK_DEBUG_TOKEN }), signal: AbortSignal.timeout(8000) },
+      );
+      if (!ex.ok) throw new Error(`App Check debug token was refused (HTTP ${ex.status}); check APPCHECK_DEBUG_TOKEN in .env`);
+      return (await ex.json()).token;
+    })();
+    res = await get({ 'X-Firebase-AppCheck': await appCheckToken });
+  }
+  if (res.status === 404) return null;
+  if (res.status === 401 || res.status === 403) {
+    // Don't quietly publish placeholder names: stop the build so the deploy doesn't go out.
+    throw new Error(`Firestore refused to share config/${name} (HTTP ${res.status}). App Check is probably enforced: `
+      + 'add APPCHECK_DEBUG_TOKEN to .env (see .env.example), then build again.');
+  }
+  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { soft: true });
+  return fieldsFromRest((await res.json()).fields);
+}
+
+// Network trouble falls back to the defaults with a warning; an App Check refusal stops the build.
+async function liveContent(env) {
   try {
-    const project = JSON.parse(readFileSync('.firebaserc', 'utf8')).projects.default;
-    const url = `https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/config/content`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
-    if (res.status === 404) return mergeContent(null); // nothing saved on the dashboard yet
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const c = mergeContent(fieldsFromRest((await res.json()).fields));
+    const c = mergeContent(await readConfigDoc('content', env));
     console.log(`Link preview: ${c.couple.first} & ${c.couple.second} (live wedding details)`);
     return c;
   } catch (ex) {
+    if (/refused/.test(ex.message)) throw ex;
     console.warn(`Link preview: couldn't read the live wedding details (${ex.message}); using the defaults in content.js.`);
     return mergeContent(null);
   }
 }
 
 // The saved site look (config/site.theme), so the preview image uses the same colors.
-async function liveLook() {
+async function liveLook(env) {
   try {
-    const project = JSON.parse(readFileSync('.firebaserc', 'utf8')).projects.default;
-    const url = `https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/config/site`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
-    const theme = res.ok ? fieldsFromRest((await res.json()).fields).theme : null;
+    const theme = (await readConfigDoc('site', env))?.theme;
     return ['blush', 'golden', 'garden'].includes(theme) ? theme : 'blush';
-  } catch {
+  } catch (ex) {
+    if (/refused/.test(ex.message)) throw ex;
     return 'blush';
   }
 }
 
-// Shared links need an absolute image URL. Set SITE_URL when a custom domain is added.
+// Shared links need an absolute image URL. Set SITE_URL (in .env or the shell) when a custom domain is added.
 const firebaseSite = JSON.parse(readFileSync('firebase.json', 'utf8')).hosting.site;
-const SITE_URL = (process.env.SITE_URL || `https://${firebaseSite}.web.app`).replace(/\/$/, '');
+const SITE_URL = (process.env.SITE_URL || loadEnv('production', process.cwd(), '').SITE_URL
+  || `https://${firebaseSite}.web.app`).replace(/\/$/, '');
 
 const htmlContent = (c) => ({
   name: 'html-content',
@@ -81,14 +111,15 @@ const ogImage = (c, look) => ({
   },
 });
 
-async function plugins(command) {
+async function plugins(command, mode) {
   if (command !== 'build' || process.env.VITEST) return [htmlContent(mergeContent(null))];
-  const [c, look] = await Promise.all([liveContent(), liveLook()]);
+  const env = loadEnv(mode, process.cwd(), ''); // .env values, including the non-VITE_ debug token
+  const [c, look] = await Promise.all([liveContent(env), liveLook(env)]);
   return [htmlContent(c), ogImage(c, look)];
 }
 
-export default defineConfig(async ({ command }) => ({
-  plugins: await plugins(command),
+export default defineConfig(async ({ command, mode }) => ({
+  plugins: await plugins(command, mode),
   test: {
     include: ['tests/**/*.test.js'],
     testTimeout: 20000,

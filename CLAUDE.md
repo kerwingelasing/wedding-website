@@ -44,6 +44,7 @@ Keep secrets out of the repo. Firebase web config can live in `src/firebase.js`;
 - `rsvps`: create/update only if `invites/{code}` exists, `seats <= maxSeats`, fields are valid types and lengths; no public read or list; admins can read all.
 - `admins`, `config`: write admin only; `config` public read.
 - Write rules tests with the Firebase emulator before deploying.
+- App Check (reCAPTCHA v3, chosen over Enterprise to stay on the Spark plan): site key in `src/firebase-config.js` (`RECAPTCHA_SITE_KEY`; App Check is off while it's `REPLACE_ME`), secret key only in the console. The reCAPTCHA badge is hidden and the required notice shown instead. Once Firestore enforcement is on, builds need `APPCHECK_DEBUG_TOKEN` in `.env` (see `.env.example`) to read the live details for link previews; without it the build stops rather than publishing placeholder names. Watch the App Check metrics before enforcing.
 
 ## Admin features
 
