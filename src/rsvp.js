@@ -70,12 +70,9 @@ async function lookup(code, { fromLink = false } = {}) {
 
   const data = snap.data();
   invite = { code, name: data.name, maxSeats: data.maxSeats };
+  // Remember the code so a returning guest is greeted without their link, but never write it into
+  // the address bar: a guest who copies the address to share the site would share their invitation.
   store.set(CODE_KEY, code);
-  const url = new URL(location.href);
-  if (url.searchParams.get('code') !== code) {
-    url.searchParams.set('code', code);
-    history.replaceState(null, '', url);
-  }
 
   $('greet').textContent = `Hi, ${invite.name}!`;
   $('greet-sub').textContent =
