@@ -1,4 +1,11 @@
 import { scatter } from './decor.js';
+// Satin bow image (Pixabay 9618074, Pixabay Content License), recolored per site look with
+// scripts/recolor-bow.py. Only the image for the current look is downloaded.
+import bowBlush from './images/bow-blush.webp';
+import bowChampagne from './images/bow-champagne.webp';
+import bowIvory from './images/bow-ivory.webp';
+
+const BOWS = { blush: bowBlush, golden: bowChampagne, garden: bowIvory };
 
 const root = document.documentElement;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -12,6 +19,15 @@ export function initIntro() {
     intro.remove();
     return;
   }
+
+  // The bow image matches the site look, including when the saved look arrives after the scene shows.
+  const bow = document.getElementById('intro-bow');
+  const setBow = () => { bow.src = BOWS[root.dataset.look] || BOWS.blush; };
+  // Fade the bow in once loaded, so a slow connection doesn't make it pop in.
+  bow.addEventListener('load', () => bow.classList.add('ready'));
+  setBow();
+  if (bow.complete && bow.naturalWidth) bow.classList.add('ready');
+  new MutationObserver(setBow).observe(root, { attributes: true, attributeFilter: ['data-look'] });
 
   // Petals and sparkles on each door, clear of the bow and the hint (x is measured within the door).
   const [left, right] = intro.querySelectorAll('.door .confetti');

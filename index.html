@@ -40,65 +40,7 @@
   <div class="door left" aria-hidden="true"><div class="edge"></div><div class="face front"><div class="confetti"></div><span class="door-arch"></span><svg class="ridge" viewBox="0 0 300 150" preserveAspectRatio="none"></svg><svg class="blooms" viewBox="0 0 90 110"></svg></div><div class="face back"></div></div>
   <div class="door right" aria-hidden="true"><div class="edge"></div><div class="face front"><div class="confetti"></div><span class="door-arch"></span><svg class="ridge" viewBox="0 0 300 150" preserveAspectRatio="none"></svg><svg class="blooms" viewBox="0 0 90 110"></svg></div><div class="face back"></div></div>
   <button class="ribbon" id="intro-open" type="button" aria-label="Open the invitation">
-    <svg class="bow" viewBox="0 0 300 270" aria-hidden="true">
-      <defs>
-        <linearGradient id="rb-loop" x1=".2" y1="0" x2=".35" y2="1">
-          <stop class="rb1" offset="0"/><stop class="rb2" offset=".45"/><stop class="rb1" offset=".62"/><stop class="rb3" offset="1"/>
-        </linearGradient>
-        <linearGradient id="rb-inner" x1="0" y1="0" x2="0" y2="1">
-          <stop class="rb3" offset="0"/><stop class="rb2" offset="1"/>
-        </linearGradient>
-        <linearGradient id="rb-knot" x1="0" y1="0" x2="1" y2="0">
-          <stop class="rb3" offset="0"/><stop class="rb1" offset=".5"/><stop class="rb3" offset="1"/>
-        </linearGradient>
-        <linearGradient id="rb-tail" x1="0" y1="0" x2="1" y2="1">
-          <stop class="rb2" offset="0"/><stop class="rb1" offset=".3"/><stop class="rb3" offset=".55"/><stop class="rb1" offset=".78"/><stop class="rb2" offset="1"/>
-        </linearGradient>
-        <!-- Fine woven texture laid over the fabric -->
-        <pattern id="rb-weave" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
-          <path d="M0 .5 H2" stroke="#fff" stroke-opacity=".1" stroke-width=".4"/>
-          <path d="M.5 0 V2" stroke="#000" stroke-opacity=".025" stroke-width=".35"/>
-        </pattern>
-        <!-- Softens wrinkles and highlights so they read as folds in fabric, not drawn lines -->
-        <filter id="rb-soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.3"/></filter>
-      </defs>
-      <g class="b-all">
-        <g class="b-tail l">
-          <path class="fabric" fill="url(#rb-tail)" d="M138 110 C 132 128, 124 142, 118 158 C 113 172, 112 182, 108 194 C 104 208, 104 222, 96 236 C 93 242, 91 247, 90 251 L 96 247 L 101 255 L 106 249 L 111 257 L 116 252 C 118 240, 121 230, 122 220 C 124 206, 126 196, 130 186 C 136 170, 142 158, 146 146 C 150 136, 154 126, 156 116 Z"/>
-          <path class="weave" d="M138 110 C 132 128, 124 142, 118 158 C 113 172, 112 182, 108 194 C 104 208, 104 222, 96 236 C 93 242, 91 247, 90 251 L 96 247 L 101 255 L 106 249 L 111 257 L 116 252 C 118 240, 121 230, 122 220 C 124 206, 126 196, 130 186 C 136 170, 142 158, 146 146 C 150 136, 154 126, 156 116 Z"/>
-          <path class="twist" filter="url(#rb-soft)" d="M110 182 C 117 176, 126 177, 131 183 L 127 196 C 121 191, 112 191, 106 196 Z"/>
-          <path class="wrinkle" filter="url(#rb-soft)" d="M144 124 C 136 146, 124 166, 118 186 M114 204 C 110 220, 106 234, 100 246"/>
-          <path class="sheen" filter="url(#rb-soft)" d="M150 120 C 142 142, 130 164, 124 186"/>
-        </g>
-        <g class="b-tail r">
-          <path class="fabric" fill="url(#rb-tail)" d="M162 110 C 168 130, 178 146, 186 162 C 192 176, 194 186, 196 198 C 199 214, 202 230, 208 244 C 210 250, 213 256, 216 262 L 210 258 L 205 266 L 199 259 L 194 267 L 188 261 C 186 248, 183 236, 181 224 C 178 210, 176 200, 172 190 C 166 172, 158 156, 152 142 C 148 132, 146 124, 144 116 Z"/>
-          <path class="weave" d="M162 110 C 168 130, 178 146, 186 162 C 192 176, 194 186, 196 198 C 199 214, 202 230, 208 244 C 210 250, 213 256, 216 262 L 210 258 L 205 266 L 199 259 L 194 267 L 188 261 C 186 248, 183 236, 181 224 C 178 210, 176 200, 172 190 C 166 172, 158 156, 152 142 C 148 132, 146 124, 144 116 Z"/>
-          <path class="twist" filter="url(#rb-soft)" d="M176 186 C 183 180, 192 182, 197 188 L 195 201 C 189 196, 180 196, 174 201 Z"/>
-          <path class="wrinkle" filter="url(#rb-soft)" d="M156 124 C 166 146, 180 168, 186 190 M190 210 C 194 226, 198 240, 204 254"/>
-          <path class="sheen" filter="url(#rb-soft)" d="M150 120 C 160 142, 172 164, 178 186"/>
-        </g>
-        <g class="b-loop l">
-          <path class="fabric" fill="url(#rb-loop)" d="M138 90 C 126 74, 104 58, 82 54 C 68 51, 52 50, 42 56 C 30 63, 25 76, 30 90 C 34 100, 42 106, 52 110 C 60 113, 66 111, 74 114 C 84 118, 96 116, 108 112 C 122 108, 132 104, 138 100 Z"/>
-          <path class="weave" d="M138 90 C 126 74, 104 58, 82 54 C 68 51, 52 50, 42 56 C 30 63, 25 76, 30 90 C 34 100, 42 106, 52 110 C 60 113, 66 111, 74 114 C 84 118, 96 116, 108 112 C 122 108, 132 104, 138 100 Z"/>
-          <path class="fold" fill="url(#rb-inner)" d="M136 92 C 120 76, 96 64, 72 63 C 56 62, 44 68, 42 78 C 52 76, 64 78, 76 79 C 96 81, 118 86, 136 96 Z"/>
-          <path class="wrinkle" filter="url(#rb-soft)" d="M132 97 C 112 91, 88 93, 62 99 M120 105 C 104 107, 84 109, 64 107 M110 80 C 96 73, 78 69, 60 71"/>
-          <path class="sheen" filter="url(#rb-soft)" d="M134 88 C 122 78, 108 70, 92 66"/>
-        </g>
-        <g class="b-loop r">
-          <path class="fabric" fill="url(#rb-loop)" d="M162 90 C 174 72, 196 56, 218 52 C 232 49, 248 48, 258 55 C 271 63, 275 77, 270 91 C 266 101, 258 107, 248 111 C 240 114, 234 112, 226 115 C 216 119, 204 117, 192 113 C 178 109, 168 104, 162 100 Z"/>
-          <path class="weave" d="M162 90 C 174 72, 196 56, 218 52 C 232 49, 248 48, 258 55 C 271 63, 275 77, 270 91 C 266 101, 258 107, 248 111 C 240 114, 234 112, 226 115 C 216 119, 204 117, 192 113 C 178 109, 168 104, 162 100 Z"/>
-          <path class="fold" fill="url(#rb-inner)" d="M164 92 C 180 75, 204 63, 228 62 C 244 61, 256 67, 258 77 C 248 75, 236 77, 224 78 C 204 80, 182 86, 164 96 Z"/>
-          <path class="wrinkle" filter="url(#rb-soft)" d="M168 97 C 188 91, 212 93, 238 99 M180 105 C 196 107, 216 109, 236 107 M190 80 C 204 73, 222 69, 240 71"/>
-          <path class="sheen" filter="url(#rb-soft)" d="M166 88 C 178 78, 192 70, 208 66"/>
-        </g>
-        <g class="b-knot">
-          <path class="fabric" fill="url(#rb-knot)" d="M134 82 C 142 74, 158 74, 166 82 C 171 92, 170 104, 167 112 C 164 119, 158 125, 150 125 C 142 125, 136 119, 133 112 C 130 104, 129 92, 134 82 Z"/>
-          <path class="weave" d="M134 82 C 142 74, 158 74, 166 82 C 171 92, 170 104, 167 112 C 164 119, 158 125, 150 125 C 142 125, 136 119, 133 112 C 130 104, 129 92, 134 82 Z"/>
-          <path class="wrinkle" filter="url(#rb-soft)" d="M140 86 C 144 98, 144 110, 141 120 M160 86 C 156 98, 156 110, 159 120 M147 80 C 150 90, 152 100, 151 112"/>
-          <path class="sheen" filter="url(#rb-soft)" d="M145 82 C 148 92, 149 102, 148 112"/>
-        </g>
-      </g>
-    </svg>
+    <img class="bow" id="intro-bow" alt="" width="760" height="822" decoding="async" fetchpriority="high">
   </button>
   <p class="intro-hint">Tap the ribbon to open</p>
 </div>
