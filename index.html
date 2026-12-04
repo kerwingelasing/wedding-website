@@ -37,31 +37,51 @@
 <body class="loading-content">
 
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Wedding invitation">
-  <div class="door left" aria-hidden="true"><div class="face front"><div class="confetti"></div><span class="door-arch"></span><svg class="ridge" viewBox="0 0 300 150" preserveAspectRatio="none"></svg><svg class="blooms" viewBox="0 0 90 110"></svg></div><div class="face back"></div></div>
-  <div class="door right" aria-hidden="true"><div class="face front"><div class="confetti"></div><span class="door-arch"></span><svg class="ridge" viewBox="0 0 300 150" preserveAspectRatio="none"></svg><svg class="blooms" viewBox="0 0 90 110"></svg></div><div class="face back"></div></div>
+  <div class="door left" aria-hidden="true"><div class="edge"></div><div class="face front"><div class="confetti"></div><span class="door-arch"></span><svg class="ridge" viewBox="0 0 300 150" preserveAspectRatio="none"></svg><svg class="blooms" viewBox="0 0 90 110"></svg></div><div class="face back"></div></div>
+  <div class="door right" aria-hidden="true"><div class="edge"></div><div class="face front"><div class="confetti"></div><span class="door-arch"></span><svg class="ridge" viewBox="0 0 300 150" preserveAspectRatio="none"></svg><svg class="blooms" viewBox="0 0 90 110"></svg></div><div class="face back"></div></div>
   <button class="ribbon" id="intro-open" type="button" aria-label="Open the invitation">
-    <span class="band l"></span><span class="band r"></span>
-    <svg class="bow" viewBox="0 0 200 150" aria-hidden="true">
+    <svg class="bow" viewBox="0 0 300 270" aria-hidden="true">
       <defs>
-        <linearGradient id="satin" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#FBF6EC"/><stop offset=".5" stop-color="#E9DCC2"/><stop offset="1" stop-color="#D3BC93"/>
+        <linearGradient id="rb-loop" x1=".2" y1="0" x2=".35" y2="1">
+          <stop class="rb1" offset="0"/><stop class="rb2" offset=".45"/><stop class="rb1" offset=".62"/><stop class="rb3" offset="1"/>
         </linearGradient>
-        <linearGradient id="satin-shade" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#C8AE80"/><stop offset="1" stop-color="#E6D8BD"/>
+        <linearGradient id="rb-inner" x1="0" y1="0" x2="0" y2="1">
+          <stop class="rb3" offset="0"/><stop class="rb2" offset="1"/>
+        </linearGradient>
+        <linearGradient id="rb-knot" x1="0" y1="0" x2="1" y2="0">
+          <stop class="rb3" offset="0"/><stop class="rb1" offset=".5"/><stop class="rb3" offset="1"/>
+        </linearGradient>
+        <linearGradient id="rb-tail" x1="0" y1="0" x2="1" y2="1">
+          <stop class="rb2" offset="0"/><stop class="rb1" offset=".3"/><stop class="rb3" offset=".55"/><stop class="rb1" offset=".78"/><stop class="rb2" offset="1"/>
         </linearGradient>
       </defs>
-      <g fill="url(#satin)" stroke="#9C7A43" stroke-opacity=".45" stroke-width="1" stroke-linejoin="round">
-        <path class="tail" d="M95 66 C 86 92, 72 116, 56 142 L 72 137 L 79 148 C 90 120, 99 94, 104 70 Z"/>
-        <path class="tail" d="M105 66 C 114 92, 128 116, 144 142 L 128 137 L 121 148 C 110 120, 101 94, 96 70 Z"/>
-        <g class="loop l">
-          <path d="M100 62 C 74 18, 18 8, 14 46 C 11 76, 62 84, 100 62 Z"/>
-          <path d="M100 62 C 76 44, 44 40, 30 52 C 50 66, 76 70, 100 62 Z" fill="url(#satin-shade)" stroke="none" opacity=".55"/>
+      <g class="b-all">
+        <g class="b-tail l">
+          <path class="fabric" fill="url(#rb-tail)" d="M138 110 C 130 136, 118 160, 110 184 C 104 202, 100 222, 90 250 L 96 247 L 101 255 L 106 249 L 111 257 L 116 252 C 120 228, 124 206, 128 190 C 134 170, 146 146, 156 116 Z"/>
+          <path class="twist" d="M112 178 C 118 173, 127 174, 131 179 L 127 193 C 121 189, 113 189, 107 193 Z"/>
+          <path class="sheen" d="M146 122 C 136 146, 124 166, 119 186 C 114 206, 110 226, 103 246"/>
         </g>
-        <g class="loop r">
-          <path d="M100 62 C 126 18, 182 8, 186 46 C 189 76, 138 84, 100 62 Z"/>
-          <path d="M100 62 C 124 44, 156 40, 170 52 C 150 66, 124 70, 100 62 Z" fill="url(#satin-shade)" stroke="none" opacity=".55"/>
+        <g class="b-tail r">
+          <path class="fabric" fill="url(#rb-tail)" d="M162 110 C 172 138, 186 164, 194 190 C 200 210, 206 232, 216 262 L 210 258 L 205 266 L 199 259 L 194 267 L 188 261 C 184 236, 178 214, 174 196 C 168 172, 156 146, 144 116 Z"/>
+          <path class="twist" d="M176 183 C 182 178, 191 180, 195 186 L 193 199 C 187 195, 179 195, 173 199 Z"/>
+          <path class="sheen" d="M154 122 C 166 148, 178 170, 184 194 C 190 216, 194 236, 200 258"/>
         </g>
-        <rect class="knot" x="88" y="49" width="24" height="26" rx="8"/>
+        <g class="b-loop l">
+          <path class="fabric" fill="url(#rb-loop)" d="M138 90 C 118 66, 86 50, 58 54 C 34 58, 24 76, 32 94 C 42 114, 80 120, 110 112 C 124 108, 132 104, 138 100 Z"/>
+          <path class="fold" fill="url(#rb-inner)" d="M136 92 C 118 74, 90 62, 64 64 C 48 66, 40 74, 42 82 C 60 80, 96 84, 136 96 Z"/>
+          <path class="sheen" d="M128 84 C 110 68, 86 58, 62 58"/>
+          <path class="crease" d="M134 102 C 110 108, 70 110, 44 98"/>
+        </g>
+        <g class="b-loop r">
+          <path class="fabric" fill="url(#rb-loop)" d="M162 90 C 184 64, 218 48, 246 52 C 272 56, 282 76, 272 96 C 260 116, 222 120, 190 112 C 176 108, 168 104, 162 100 Z"/>
+          <path class="fold" fill="url(#rb-inner)" d="M164 92 C 182 74, 212 62, 238 64 C 254 66, 262 74, 260 82 C 242 80, 206 84, 164 96 Z"/>
+          <path class="sheen" d="M172 84 C 190 68, 214 58, 240 58"/>
+          <path class="crease" d="M166 102 C 190 108, 230 110, 256 98"/>
+        </g>
+        <g class="b-knot">
+          <path class="fabric" fill="url(#rb-knot)" d="M134 82 C 142 74, 158 74, 166 82 C 172 96, 170 112, 162 120 C 156 126, 144 126, 138 120 C 130 112, 128 96, 134 82 Z"/>
+          <path class="crease" d="M140 85 C 145 98, 145 110, 142 121 M160 85 C 155 98, 155 110, 158 121"/>
+        </g>
       </g>
     </svg>
   </button>

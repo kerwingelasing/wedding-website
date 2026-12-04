@@ -36,8 +36,8 @@ export function initIntro() {
       root.classList.remove('intro-on'); // hero rises, petals start drifting
       outside.forEach((el) => (el.inert = false));
       document.getElementById('top').focus({ preventScroll: true });
-    }, still ? 0 : 520);
-    setTimeout(() => intro.remove(), still ? 450 : 2100);
+    }, still ? 0 : 850); // the doors start once the bow has mostly dissolved
+    setTimeout(() => intro.remove(), still ? 450 : 2600);
   }
 
   intro.addEventListener('click', open);
