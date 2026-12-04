@@ -21,12 +21,15 @@ export function initIntro() {
   }
 
   // The bow image matches the site look, including when the saved look arrives after the scene shows.
+  // The bow is one image shown three times, cut into the knot and the left and right halves, so
+  // it can come apart when untied.
   const bow = document.getElementById('intro-bow');
-  const setBow = () => { bow.src = BOWS[root.dataset.look] || BOWS.blush; };
+  const parts = [...bow.querySelectorAll('img')];
+  const setBow = () => parts.forEach((img) => { img.src = BOWS[root.dataset.look] || BOWS.blush; });
   // Fade the bow in once loaded, so a slow connection doesn't make it pop in.
-  bow.addEventListener('load', () => bow.classList.add('ready'));
+  parts[0].addEventListener('load', () => bow.classList.add('ready'));
   setBow();
-  if (bow.complete && bow.naturalWidth) bow.classList.add('ready');
+  if (parts[0].complete && parts[0].naturalWidth) bow.classList.add('ready');
   new MutationObserver(setBow).observe(root, { attributes: true, attributeFilter: ['data-look'] });
 
   // Petals and sparkles on each door, clear of the bow and the hint (x is measured within the door).
@@ -52,8 +55,8 @@ export function initIntro() {
       root.classList.remove('intro-on'); // hero rises, petals start drifting
       outside.forEach((el) => (el.inert = false));
       document.getElementById('top').focus({ preventScroll: true });
-    }, still ? 0 : 1050); // the doors start once the bow has mostly faded
-    setTimeout(() => intro.remove(), still ? 450 : 2800);
+    }, still ? 0 : 1000); // the doors start as the bow halves pull apart
+    setTimeout(() => intro.remove(), still ? 450 : 2900);
   }
 
   intro.addEventListener('click', open);
