@@ -54,7 +54,7 @@ html.intro-on body{overflow:hidden}
 
 /* Chiffon bow: layered SVG (loops with inner folds, gathered knot, twisting frayed tails), slightly
    sheer, with a soft shadow so it lifts off the doors. It sways gently while waiting; on tap the
-   loops turn edge-on and collapse into the knot, the tails slip away, and the bow tips back in 3D. */
+   bow loosens, slides down and fades softly, like a real ribbon being pulled free. */
 .intro{--ribbon-1:#FCF1EC;--ribbon-2:#F1D6CC;--ribbon-3:#D9AFA2}
 :root[data-look="golden"] .intro{--ribbon-1:#FFF6EA;--ribbon-2:#F1DCC0;--ribbon-3:#D6B48C}
 :root[data-look="garden"] .intro{--ribbon-1:#FFFFFF;--ribbon-2:#EEEBE0;--ribbon-3:#CFC8B4}
@@ -65,11 +65,14 @@ html.intro-on body{overflow:hidden}
 .bow{position:absolute;left:50%;top:0;width:var(--bow);transform:translate(-50%,-37%);transform-origin:50% 37%;
   overflow:visible;filter:drop-shadow(0 14px 16px rgba(60,30,30,.22)) drop-shadow(0 2px 3px rgba(60,30,30,.12))}
 .bow .rb1{stop-color:var(--ribbon-1)}.bow .rb2{stop-color:var(--ribbon-2)}.bow .rb3{stop-color:var(--ribbon-3)}
-.bow .fabric{fill-opacity:.9;stroke:var(--ribbon-3);stroke-opacity:.55;stroke-width:.8;stroke-linejoin:round}
-.bow .fold{fill-opacity:.85}
-.bow .twist{fill:var(--ribbon-3);fill-opacity:.45}
-.bow .sheen{fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:2.2;stroke-linecap:round}
-.bow .crease{fill:none;stroke:var(--ribbon-3);stroke-opacity:.7;stroke-width:1;stroke-linecap:round}
+.bow .fabric{fill-opacity:.74;stroke:var(--ribbon-3);stroke-opacity:.5;stroke-width:.7;stroke-linejoin:round}
+/* Sheer chiffon: the doors show faintly through; a fine weave sits on top */
+.bow .weave{fill:url(#rb-weave);stroke:none}
+.bow .b-tail .fabric{fill-opacity:.68}
+.bow .fold{fill-opacity:.7}
+.bow .twist{fill:var(--ribbon-3);fill-opacity:.32}
+.bow .sheen{fill:none;stroke:#fff;stroke-opacity:.6;stroke-width:3.2;stroke-linecap:round}
+.bow .wrinkle{fill:none;stroke:var(--ribbon-3);stroke-opacity:.55;stroke-width:2.4;stroke-linecap:round}
 .bow g{transform-box:fill-box}
 .bow .b-all{transform-box:view-box;transform-origin:150px 100px;animation:bow-sway 5s ease-in-out infinite alternate}
 .bow .b-loop.l{transform-origin:100% 70%;animation:loop-breathe 3.6s ease-in-out infinite alternate}
@@ -81,20 +84,23 @@ html.intro-on body{overflow:hidden}
 @keyframes loop-breathe{to{scale:1.03 1.05}}
 @keyframes tail-sway{from{rotate:-2.5deg}to{rotate:2.5deg}}
 
-/* Opening sequence: untie (about 0.9s), then the doors swing */
-.intro.untie .bow{animation:bow-away .95s cubic-bezier(.5,0,.3,1) forwards}
+/* Opening sequence, as in the reference: the bow loosens, slides down and fades softly (about 1.1s),
+   then the doors swing */
+.intro.untie .bow{animation:bow-away 1.15s ease-in forwards}
 .intro.untie .bow .b-all{animation:none}
-.intro.untie .bow .b-loop.l{animation:loop-untie-l .7s cubic-bezier(.55,0,.4,1) forwards}
-.intro.untie .bow .b-loop.r{animation:loop-untie-r .7s cubic-bezier(.55,0,.4,1) .05s forwards}
-.intro.untie .bow .b-knot{animation:knot-untie .5s ease-in .35s forwards}
-.intro.untie .bow .b-tail.l{animation:tail-slip-l .85s cubic-bezier(.5,0,.6,1) .12s forwards}
-.intro.untie .bow .b-tail.r{animation:tail-slip-r .85s cubic-bezier(.5,0,.6,1) .18s forwards}
-@keyframes loop-untie-l{45%{scale:.7 .92;translate:8% 2%;rotate:-6deg}100%{scale:.04 .55;translate:30% 6%;rotate:-14deg;opacity:0}}
-@keyframes loop-untie-r{45%{scale:.7 .92;translate:-8% 2%;rotate:6deg}100%{scale:.04 .55;translate:-30% 6%;rotate:14deg;opacity:0}}
-@keyframes knot-untie{to{scale:.4 .7;opacity:0}}
-@keyframes tail-slip-l{to{translate:-12% 38%;rotate:-9deg;opacity:0}}
-@keyframes tail-slip-r{to{translate:12% 38%;rotate:9deg;opacity:0}}
-@keyframes bow-away{40%{transform:translate(-50%,-36%) rotateX(12deg);opacity:1}60%{opacity:.9}to{transform:translate(-50%,-30%) rotateX(38deg) scale(.9);opacity:0}}
+.intro.untie .bow .b-loop.l{animation:loop-loosen-l 1.1s cubic-bezier(.45,0,.4,1) forwards}
+.intro.untie .bow .b-loop.r{animation:loop-loosen-r 1.1s cubic-bezier(.45,0,.4,1) .06s forwards}
+.intro.untie .bow .b-knot{animation:knot-loosen 1.05s ease-in .1s forwards}
+.intro.untie .bow .b-tail.l{animation:tail-slide-l 1.1s cubic-bezier(.5,0,.6,1) .04s forwards}
+.intro.untie .bow .b-tail.r{animation:tail-slide-r 1.1s cubic-bezier(.5,0,.6,1) .1s forwards}
+@keyframes loop-loosen-l{35%{translate:3% 3%;scale:.96 .94;rotate:-3deg}100%{translate:9% 16%;scale:.82 .78;rotate:-9deg;opacity:0}}
+@keyframes loop-loosen-r{35%{translate:-3% 3%;scale:.96 .94;rotate:3deg}100%{translate:-9% 16%;scale:.82 .78;rotate:9deg;opacity:0}}
+@keyframes knot-loosen{50%{scale:.94 1.04}100%{translate:0 8%;scale:.85 .9;opacity:0}}
+@keyframes tail-slide-l{100%{translate:-6% 30%;rotate:-4deg;opacity:0}}
+@keyframes tail-slide-r{100%{translate:6% 30%;rotate:4deg;opacity:0}}
+@keyframes bow-away{
+  0%,45%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-33%);filter:drop-shadow(0 14px 16px rgba(60,30,30,0)) blur(3px)}}
 .intro.untie .intro-hint{opacity:0;animation:none}
 .intro.open .door.left{transform:rotateY(-108deg)}
 .intro.open .door.right{transform:rotateY(108deg)}
