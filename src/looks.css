@@ -36,7 +36,7 @@
 .ridge .glint{fill:none;stroke:var(--glint);stroke-width:1}
 
 /* Hero: sunset sky, sun glow behind the names, ridge and lake along the bottom */
-[data-look="golden"] .hero{background:var(--sky);padding-bottom:calc(clamp(90px,16vh,200px) + 16px)}
+[data-look="golden"] .hero{background:var(--sky);padding-bottom:clamp(84px,15svh,190px)}
 [data-look="golden"] .sun{position:absolute;left:50%;top:44%;width:min(120vw,960px);aspect-ratio:1;translate:-50% -50%;
   background:radial-gradient(circle,var(--sun) 0,var(--sun-2) 35%,transparent 70%);pointer-events:none}
 [data-look="golden"] .hero .ridge{position:absolute;z-index:1;left:0;bottom:0;width:100%;height:clamp(90px,16vh,200px)}
@@ -75,9 +75,9 @@
 [data-look="garden"] .hero{background:
   radial-gradient(ellipse 60% 40% at 50% 38%,var(--glow-center),transparent 75%),
   radial-gradient(ellipse 90% 50% at 50% 110%,var(--glow-sage),transparent 70%),var(--paper)}
-[data-look="garden"] .hero-card{padding:clamp(110px,34vw,190px) clamp(10px,3vw,36px) 30px}
+[data-look="garden"] .hero-card{max-width:640px;padding:clamp(84px,min(26vw,17svh),130px) clamp(10px,3vw,36px) 26px}
 [data-look="garden"] .hero-card::before,[data-look="garden"] .hero-card::after{content:"";position:absolute;inset:0;
-  border:1px solid var(--gold);border-bottom:0;border-radius:999px 999px 0 0;pointer-events:none;opacity:.7}
+  border:1px solid var(--gold);border-bottom:0;border-radius:50% 50% 0 0 / min(44vw,210px) min(44vw,210px) 0 0;pointer-events:none;opacity:.7}
 [data-look="garden"] .hero-card::after{inset:8px 8px 0;opacity:.4}
 .hero .blooms{position:absolute;z-index:1;bottom:-18px;width:clamp(64px,17vw,110px);height:auto;aspect-ratio:90/110}
 .hero .blooms.l{left:-20px}

@@ -54,7 +54,8 @@ function render(c, deadline) {
   // Hero
   $('monogram').textContent = c.couple.monogram;
   $('hero-pre').textContent = c.invitationLine;
-  $('hero-names').innerHTML = `${esc(c.couple.first)}<span class="amp">&amp;</span>${esc(c.couple.second)}`;
+  $('hero-names').innerHTML =
+    `<span class="nm">${esc(c.couple.first)}</span> <span class="amp">&amp;</span> <span class="nm">${esc(c.couple.second)}</span>`;
   $('hero-date').textContent = longDate(c.ceremonyStart);
   $('hero-place').textContent = c.place;
   $('hero-rsvp').textContent = `RSVP by ${monthDay(deadline)}`;

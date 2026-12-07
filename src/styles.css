@@ -49,7 +49,7 @@ nav a.l{font-size:14px;color:var(--muted);text-decoration:none;white-space:nowra
 nav a.l:hover{color:var(--ink)}
 
 /* Hero: blush and champagne glows with drifting petals and gold sparkles (scattered by sparkles.js) */
-.hero{position:relative;min-height:88vh;display:grid;place-items:center;overflow:hidden;padding:48px 20px;
+.hero{position:relative;min-height:calc(100svh - 56px);display:grid;place-items:center;overflow:hidden;padding:clamp(24px,4svh,48px) 20px;
   background:
     radial-gradient(ellipse 70% 45% at 10% 0%,var(--glow-blush),transparent 70%),
     radial-gradient(ellipse 70% 45% at 100% 15%,var(--glow-champagne),transparent 70%),
@@ -63,15 +63,17 @@ nav a.l:hover{color:var(--ink)}
   opacity:.25;animation:twinkle var(--t) ease-in-out var(--d) infinite alternate}
 @keyframes drift{to{translate:var(--dx) var(--dy);rotate:calc(var(--r) + 40deg)}}
 @keyframes twinkle{to{opacity:.85}}
-.hero-card{position:relative;z-index:2;text-align:center;max-width:620px}
-.hero .pre{color:var(--muted);font-size:16px;margin:0 0 12px}
-.hero h1{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(58px,14vw,128px);line-height:.95;margin:0;letter-spacing:-.01em}
-.hero h1 .amp{display:block;font-size:.45em;color:var(--gold);margin:6px 0}
+.hero-card{position:relative;z-index:2;text-align:center;max-width:960px}
+.hero .pre{color:var(--muted);font-size:clamp(15px,2vw,18px);margin:0 auto 12px;max-width:46ch;text-wrap:balance}
+/* Names on one line with a gold ampersand, like the shared-link card; a long pair wraps at the "&" */
+.hero h1{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(46px,min(9.5vw,14svh),112px);line-height:1.05;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.hero h1 .nm{white-space:nowrap}
+.hero h1 .amp{font-size:.62em;color:var(--gold);margin:0 .12em}
 .hero .rule{display:flex;align-items:center;justify-content:center;gap:12px;margin:22px auto 14px;color:var(--gold);font-size:14px}
 .hero .rule::before,.hero .rule::after{content:"";width:clamp(48px,10vw,90px);height:1px;background:currentColor;opacity:.6}
 .hero .date{font-family:var(--serif);font-size:clamp(20px,4vw,26px);margin:0 0 4px}
 .hero .place{color:var(--muted);margin:0}
-.count{display:flex;justify-content:center;gap:clamp(8px,2.5vw,16px);margin:28px 0 26px}
+.count{display:flex;justify-content:center;gap:clamp(8px,2.5vw,16px);margin:clamp(14px,3svh,24px) 0 clamp(14px,3svh,22px)}
 .count div{min-width:clamp(72px,18vw,104px);padding:12px 6px 8px;border-radius:14px;
   background:color-mix(in srgb,var(--surface) 55%,transparent);border:1px solid color-mix(in srgb,var(--gold) 25%,transparent);
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
