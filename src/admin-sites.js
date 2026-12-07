@@ -7,6 +7,7 @@ import {
 import { content as defaults } from './content.js';
 import { CODE_PATTERN, escapeHtml as esc } from './codes.js';
 import { initOverview, loadOverview } from './admin-overview.js';
+import { initRestore } from './admin-restore.js';
 import { initAccounts, loadAccounts, render as renderAccounts } from './admin-accounts.js';
 import { isEmail, isSlug, normalizeEmail, slugify } from './sites.js';
 
@@ -50,6 +51,18 @@ function sitesChanged() {
 export function initSites(opts) {
   ({ db, toast, friendlyError } = opts);
   initOverview({ db, toast, friendlyError, getSites: () => sites, getHomeSite: () => settings.homeSite });
+  initRestore({
+    db, toast, friendlyError, getSites: () => sites, getSettings: () => settings,
+    onRestored: (list) => {
+      for (const r of list) {
+        const s = sites.find((x) => x.slug === r.slug);
+        const next = { slug: r.slug, name: r.name, adminEmails: r.adminEmails || s?.adminEmails || [] };
+        if (s) Object.assign(s, next);
+        else sites.push(next);
+      }
+      sitesChanged();
+    },
+  });
   initAccounts({ db, toast, friendlyError, getSites: () => sites, onSitesChanged: () => sitesChanged(), me: () => me });
   for (const t of STABS) $(`stabbtn-${t}`).addEventListener('click', () => showSuperTab(t));
   $('super-tabs').addEventListener('keydown', (e) => {

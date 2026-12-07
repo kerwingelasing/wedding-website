@@ -58,7 +58,8 @@ Each couple's data lives under `sites/{slug}`. `slug` is lowercase words joined 
 - Login with Google or email and password (email accounts created manually in Firebase console)
 - Superadmin (`/admin`), three tabs:
   - Dashboard: totals across sites and one row per couple (wedding date, RSVP deadline, invitations, replies, seats), using count/sum aggregation queries (`src/admin-overview.js`)
-  - Download backup (Dashboard tab): one JSON file with every site, guest, reply, and setting; timestamps as `{ "__time": ISO }` (`src/admin-backup.js`). There's no restore yet.
+  - Download backup (Dashboard tab): one JSON file with every site, guest, reply, and setting; timestamps as `{ "__time": ISO }` (`src/admin-backup.js`).
+  - Restore from backup (Dashboard tab): pick the file, tick sites; puts back each site, its config, invites, and replies through the normal rules (invites before replies), recreating deleted sites and re-adding them to `platform/settings`. Newer guests stay unless "Remove anything not in the backup" is ticked; downloads a safety backup first by default. Superadmins in the file are never restored (`src/admin-restore.js`).
   - Sites: add a site (couple, address, their emails), edit or delete a site, pick the home site, move the original single-couple data into a site (`src/admin-sites.js`)
   - Accounts: add or remove superadmins by email (`superadminEmails/{email}`), see couple accounts and their sites, add a couple to a site, optionally creating an email and password login (made on a second Firebase app so the superadmin stays signed in) (`src/admin-accounts.js`). Only emails given access are listed; listing every Auth user would need the Admin SDK on a server.
 - Stats: invites, responses, seats confirmed, declined, pending, attending without a table

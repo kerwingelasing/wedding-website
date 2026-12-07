@@ -72,10 +72,12 @@
       <span class="ov-acts">
         <button class="linkbtn small" type="button" id="ov-refresh">Refresh</button>
         <button class="btn ghost small" type="button" id="ov-backup">Download backup</button>
+        <button class="btn ghost small" type="button" id="ov-restore">Restore from backup</button>
+        <input type="file" id="rs-file" accept=".json,application/json" hidden>
       </span>
     </div>
     <p class="muted small" id="ov-status" role="status"></p>
-    <p class="muted small" style="max-width:none">The backup is one file with every site, guest, reply, and setting. The free Firebase plan has no undo, so download one regularly, especially close to a wedding, and keep it somewhere safe: it has guests' phone numbers.</p>
+    <p class="muted small" style="max-width:none">The backup is one file with every site, guest, reply, and setting. The free Firebase plan has no undo, so download one regularly, especially close to a wedding, and keep it somewhere safe: it has guests' phone numbers. Restore from backup puts chosen sites back from that file.</p>
     <div class="tablewrap">
       <table class="guests overview">
         <thead><tr><th>Couple</th><th>Wedding</th><th>RSVPs</th><th>Invitations</th><th>Replied</th><th>Seats</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
@@ -403,6 +405,25 @@
 </dialog>
 
 <!-- Edit a site (superadmin) -->
+<dialog id="restoreDlg" aria-labelledby="restoreDlgTitle">
+  <form id="restoreForm" method="dialog" novalidate>
+    <h3 id="restoreDlgTitle">Restore from backup</h3>
+    <p class="muted small" id="rs-summary"></p>
+    <ul class="rs-list" id="rs-list"></ul>
+    <label class="chk"><input type="checkbox" id="rs-safety" checked>
+      <span>Download a backup of the current data first<span class="muted small">In case you need to undo this.</span></span></label>
+    <label class="chk"><input type="checkbox" id="rs-exact">
+      <span>Remove anything not in the backup<span class="muted small">Deletes invitations and replies added since the backup was made. Leave it off to keep them.</span></span></label>
+    <p class="muted small" style="margin:0">Superadmins in the file aren't restored; add them on the Accounts tab.</p>
+    <p class="muted small" id="rs-status" role="status"></p>
+    <p class="err" id="rs-err" role="alert"></p>
+    <div class="dlg-actions">
+      <button class="btn ghost small" type="button" data-close>Cancel</button>
+      <button class="btn small" type="submit" id="rs-save">Restore</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="siteDlg" aria-labelledby="siteDlgTitle">
   <form id="siteForm" method="dialog" novalidate>
     <h3 id="siteDlgTitle">Edit site</h3>

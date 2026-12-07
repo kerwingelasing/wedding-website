@@ -161,4 +161,12 @@ table.overview .bar i{display:block;height:100%;background:var(--ink);border-rad
 .chip button:hover{color:var(--ink);background:var(--line)}
 .tag-owner{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
 .site-form h4{margin:0;font-size:15px}
-.ov-acts{display:flex;align-items:center;gap:12px}
+.ov-acts{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;justify-content:flex-end}
+
+/* Restore from backup */
+.rs-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:40vh;overflow:auto}
+.rs-list li{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;cursor:pointer}
+.chk input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--ink)}
+.chk > span{display:grid;gap:2px}
+.chk .muted.small{display:block}
