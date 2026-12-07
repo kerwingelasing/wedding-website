@@ -23,8 +23,8 @@ export function normalizeCode(raw) {
     .replace(/[\s-]/g, '');
 }
 
-export function inviteLink(code, origin = location.origin) {
-  return `${origin}/?code=${code}`;
+export function inviteLink(slug, code, origin = location.origin) {
+  return `${origin}/${slug}?code=${code}`;
 }
 
 export function escapeHtml(s) {

@@ -1,16 +1,20 @@
 import {
-  GoogleAuthProvider, getAuth, connectAuthEmulator, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signOut,
+  GoogleAuthProvider, getAuth, connectAuthEmulator, onAuthStateChanged, sendEmailVerification, signInWithEmailAndPassword, signInWithPopup,
+  signOut,
 } from 'firebase/auth';
 import {
-  Timestamp, collection, connectFirestoreEmulator, doc, getDoc, getFirestore, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch,
+  Timestamp, collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, onSnapshot, query, serverTimestamp, setDoc,
+  updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 import { FIRESTORE_EMULATOR, app, useEmulators } from './firebase.js';
-import { content, coupleNames, fullDate, mergeContent, namesOf } from './content.js';
+import { content, fullDate, mergeContent, namesOf } from './content.js';
 import { escapeHtml as esc, generateCode, inviteLink } from './codes.js';
 import { parseInviteCsv } from './csv.js';
 import { exportXlsx, replyLabel } from './export.js';
 import { DEFAULT_LOOK, LOOKS, applyLook, isLook } from './looks.js';
 import { hasUnsavedDetails, initDetails, startDetails, stopDetails } from './details-editor.js';
+import { initSites, showSites } from './admin-sites.js';
+import { normalizeEmail, siteKey, slugFromPath } from './sites.js';
 
 const $ = (id) => document.getElementById(id);
 const auth = getAuth(app);
@@ -25,6 +29,11 @@ let rsvps = new Map(); // code -> rsvp data
 let unsubs = [];
 let editing = null; // code being edited, or null when adding
 let site = content; // wedding details, kept live from config/content
+
+// /admin/<slug> manages one couple's site (sites/<slug> in Firestore); /admin alone lists sites.
+let slug = slugFromPath(location.pathname, 'admin');
+const sdoc = (...path) => doc(db, 'sites', slug, ...path);
+const scol = (name) => collection(db, 'sites', slug, name);
 
 // ---------- Helpers ----------
 let toastTimer;
@@ -60,20 +69,36 @@ async function copyText(text) {
 const seatsText = (n) => `${n} ${n === 1 ? 'seat' : 'seats'}`;
 
 function show(view) {
-  for (const id of ['boot', 'login', 'dash']) $(id).hidden = id !== view;
+  for (const id of ['boot', 'login', 'sites', 'dash']) $(id).hidden = id !== view;
 }
 
 // ---------- Auth ----------
-$('login-names').textContent = coupleNames;
-$('emu-note').hidden = !useEmulators;
-// config/content is public, so the login screen can show the couple's current names.
-getDoc(doc(db, 'config', 'content'))
-  .then((snap) => { if (snap.exists()) showNames(snap.data()); })
-  .catch(() => {});
-// config/site is public too: dress the dashboard, sign-in screen included, in the site's look.
-getDoc(doc(db, 'config', 'site'))
-  .then((snap) => useLook(snap.data()?.theme))
-  .catch(() => {});
+for (const el of document.querySelectorAll('[data-emu]')) el.hidden = !useEmulators;
+for (const el of document.querySelectorAll('[data-signout]')) {
+  el.addEventListener('click', () => {
+    if (hasUnsavedDetails() && !confirm('You have unsaved wedding details. Sign out anyway?')) return;
+    signOut(auth);
+  });
+}
+
+// config/content and config/site are public, so the sign-in screen can show the couple's names
+// and dress itself in the site's look.
+function loadSiteLook() {
+  getDoc(sdoc('config', 'content'))
+    .then((snap) => { if (snap.exists()) showNames(snap.data()); })
+    .catch(() => {});
+  getDoc(sdoc('config', 'site'))
+    .then((snap) => useLook(snap.data()?.theme))
+    .catch(() => {});
+}
+if (slug) {
+  $('l-back').href = `/${slug}`;
+  loadSiteLook();
+} else {
+  $('login-names').textContent = 'Wedding sites';
+  $('l-back').hidden = true;
+  document.title = 'Wedding sites · dashboard';
+}
 
 function showNames(c) {
   site = { ...site, ...c };
@@ -82,7 +107,8 @@ function showNames(c) {
   document.title = `Guest dashboard · ${site.couple.first} and ${site.couple.second}'s Wedding`;
 }
 
-initDetails({ db, toast, friendlyError, onNames: showNames });
+initDetails({ contentRef: () => sdoc('config', 'content'), toast, friendlyError, onNames: showNames });
+initSites({ db, toast, friendlyError });
 
 // ---------- Tabs ----------
 const TABS = ['guests', 'details'];
@@ -103,21 +129,68 @@ document.querySelector('.tabs').addEventListener('keydown', (e) => {
   $(`tabbtn-${next}`).focus();
 });
 
+// Who may manage what: superadmins (superadmins/{uid}, added in the console) see every site;
+// a couple sees the sites that list their (verified) email.
+async function mySites(user, isSuper) {
+  const q = isSuper
+    ? collection(db, 'sites')
+    : query(collection(db, 'sites'), where('adminEmails', 'array-contains', normalizeEmail(user.email)));
+  const snap = await getDocs(q);
+  return snap.docs.map((d) => ({ slug: d.id, name: d.data().name, adminEmails: d.data().adminEmails || [] }));
+}
+
+async function refuse(message) {
+  await signOut(auth);
+  $('l-err').textContent = message;
+  show('login');
+}
+
 onAuthStateChanged(auth, async (user) => {
   stopListening();
   if (!user) return show('login');
+  show('boot');
 
-  let isAdmin = false;
+  let isSuper = false;
   try {
-    isAdmin = (await getDoc(doc(db, 'admins', user.uid))).exists();
-  } catch { /* treated as not admin */ }
+    isSuper = (await getDoc(doc(db, 'superadmins', user.uid))).exists();
+  } catch { /* treated as not a superadmin */ }
 
-  if (!isAdmin) {
-    await signOut(auth);
-    $('l-err').textContent = `${user.email} isn't set up as an admin yet. Ask Kerwin to add it.`;
-    return show('login');
+  // Couples are recognized by email, so it has to be one they've proven they own.
+  if (!isSuper && !user.emailVerified) {
+    try { await sendEmailVerification(user); } catch { /* sent recently; the message still applies */ }
+    return refuse(`We sent a link to ${user.email} to confirm it's yours. Open it, then sign in again.`);
   }
-  $('who').textContent = user.email;
+
+  let list = [];
+  try {
+    list = await mySites(user, isSuper);
+  } catch (ex) {
+    return refuse(friendlyError(ex));
+  }
+  if (!isSuper && list.length === 0) {
+    return refuse(`${user.email} isn't set up to manage a wedding site yet. Ask Kerwin to add it.`);
+  }
+
+  for (const el of document.querySelectorAll('[data-who]')) el.textContent = user.email;
+
+  if (!slug && !isSuper && list.length === 1) {
+    // Only one site: skip the list.
+    slug = list[0].slug;
+    history.replaceState(null, '', `/admin/${slug}`);
+    loadSiteLook();
+  }
+  if (!list.some((s) => s.slug === slug)) {
+    const message = slug ? `There's no site at /${slug} that ${user.email} can manage.` : '';
+    if (slug) history.replaceState(null, '', '/admin');
+    slug = '';
+    show('sites');
+    return showSites({ user, isSuper, list, message });
+  }
+
+  const name = list.find((s) => s.slug === slug).name;
+  $('allSites').hidden = !(isSuper || list.length > 1);
+  $('site-line').innerHTML = `${esc(name)} · <a href="/${slug}" target="_blank" rel="noopener">${esc(location.host)}/${slug}</a>`;
+  $('d-open').href = `/${slug}`;
   show('dash');
   startListening();
   startDetails();
@@ -165,30 +238,26 @@ $('l-google').addEventListener('click', async () => {
   }
 });
 
-$('signOut').addEventListener('click', () => {
-  if (hasUnsavedDetails() && !confirm('You have unsaved wedding details. Sign out anyway?')) return;
-  signOut(auth);
-});
 
 // ---------- Live data ----------
 function startListening() {
   const onErr = (ex) => toast(friendlyError(ex));
   unsubs = [
-    onSnapshot(collection(db, 'invites'), (snap) => {
+    onSnapshot(scol('invites'), (snap) => {
       invites = new Map(snap.docs.map((d) => [d.id, d.data()]));
       render();
     }, onErr),
-    onSnapshot(collection(db, 'rsvps'), (snap) => {
+    onSnapshot(scol('rsvps'), (snap) => {
       rsvps = new Map(snap.docs.map((d) => [d.id, d.data()]));
       render();
     }, onErr),
-    onSnapshot(doc(db, 'config', 'site'), (snap) => {
+    onSnapshot(sdoc('config', 'site'), (snap) => {
       currentDeadline = snap.data()?.deadline?.toDate() || null;
       showDeadline(currentDeadline);
       showLook(snap.data()?.theme);
     }, onErr),
     // The wedding date, so the deadline can't be set after it.
-    onSnapshot(doc(db, 'config', 'content'), (snap) => {
+    onSnapshot(sdoc('config', 'content'), (snap) => {
       weddingStart = new Date(mergeContent(snap.exists() ? snap.data() : null).ceremonyStart);
       showDeadline(currentDeadline);
     }, onErr),
@@ -280,8 +349,8 @@ $('rows').addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.copy) {
-    const ok = await copyText(inviteLink(b.dataset.copy));
-    toast(ok ? 'Link copied. Paste it into Messenger or Viber.' : 'Copy failed. The link is ' + inviteLink(b.dataset.copy));
+    const ok = await copyText(inviteLink(slug, b.dataset.copy));
+    toast(ok ? 'Link copied. Paste it into Messenger or Viber.' : 'Copy failed. The link is ' + inviteLink(slug, b.dataset.copy));
   } else if (b.dataset.edit) openInvite(b.dataset.edit);
   else if (b.dataset.del) deleteInvite(b.dataset.del);
 });
@@ -293,7 +362,7 @@ $('rows').addEventListener('change', async (e) => {
   const table = e.target.value.trim().slice(0, 20);
   if (table === (invites.get(code)?.table || '')) return;
   try {
-    await updateDoc(doc(db, 'invites', code), { table });
+    await updateDoc(sdoc('invites', code), { table });
     toast(table ? `Table ${table} assigned` : 'Table removed');
   } catch (ex) {
     toast(friendlyError(ex));
@@ -310,8 +379,8 @@ async function deleteInvite(code) {
   if (!confirm(`Delete the invitation for ${g.name}?${extra} Their link will stop working.`)) return;
   try {
     const batch = writeBatch(db);
-    batch.delete(doc(db, 'invites', code));
-    batch.delete(doc(db, 'rsvps', code));
+    batch.delete(sdoc('invites', code));
+    batch.delete(sdoc('rsvps', code));
     await batch.commit();
     toast(`Deleted ${g.name}`);
   } catch (ex) {
@@ -359,7 +428,7 @@ $('inv-reply').addEventListener('change', syncReplyFields);
 async function uniqueCode() {
   for (let i = 0; i < 5; i++) {
     const code = generateCode();
-    if (!invites.has(code) && !(await getDoc(doc(db, 'invites', code))).exists()) return code;
+    if (!invites.has(code) && !(await getDoc(sdoc('invites', code))).exists()) return code;
   }
   throw new Error('Could not create a unique code. Try again.');
 }
@@ -397,9 +466,9 @@ $('inviteForm').addEventListener('submit', async (e) => {
   try {
     if (!editing) {
       const code = await uniqueCode();
-      await setDoc(doc(db, 'invites', code), { name, maxSeats, table, createdAt: serverTimestamp() });
+      await setDoc(sdoc('invites', code), { name, maxSeats, table, createdAt: serverTimestamp() });
       inviteDlg.close();
-      const ok = await copyText(inviteLink(code));
+      const ok = await copyText(inviteLink(slug, code));
       toast(ok ? `Added ${name}. Their link is copied.` : `Added ${name}.`);
     } else {
       const code = editing;
@@ -410,9 +479,9 @@ $('inviteForm').addEventListener('submit', async (e) => {
         throw new Error(`Their reply has ${seatsText(prev.seats)}. Lower the seats attending too, or keep at least ${prev.seats} seats reserved.`);
       }
       const batch = writeBatch(db);
-      batch.update(doc(db, 'invites', code), { name, maxSeats, table });
-      if (writeReply) batch.set(doc(db, 'rsvps', code), { ...reply, submittedAt: serverTimestamp() });
-      if (!reply && prev) batch.delete(doc(db, 'rsvps', code));
+      batch.update(sdoc('invites', code), { name, maxSeats, table });
+      if (writeReply) batch.set(sdoc('rsvps', code), { ...reply, submittedAt: serverTimestamp() });
+      if (!reply && prev) batch.delete(sdoc('rsvps', code));
       await batch.commit();
       inviteDlg.close();
       toast(`Saved ${name}`);
@@ -482,7 +551,7 @@ $('csv-go').addEventListener('click', async () => {
         let code;
         do code = generateCode(); while (used.has(code));
         used.add(code);
-        batch.set(doc(db, 'invites', code), { name: r.name, maxSeats: r.maxSeats, table: '', createdAt: serverTimestamp() });
+        batch.set(sdoc('invites', code), { name: r.name, maxSeats: r.maxSeats, table: '', createdAt: serverTimestamp() });
       }
       await batch.commit();
     }
@@ -528,7 +597,7 @@ function showDeadline(d) {
 // The wedding details themselves live in config/content (Wedding details tab).
 async function ensureConfig() {
   try {
-    const ref = doc(db, 'config', 'site');
+    const ref = sdoc('config', 'site');
     if ((await getDoc(ref)).exists()) return;
     await setDoc(ref, { deadline: Timestamp.fromDate(new Date(content.rsvpDeadline)) });
   } catch (ex) {
@@ -543,7 +612,7 @@ $('deadlineForm').addEventListener('submit', async (e) => {
   const d = new Date(`${v}:00+08:00`);
   if (d >= weddingStart) return toast(`The deadline has to be before the wedding on ${fullDate(weddingStart)}.`);
   try {
-    await updateDoc(doc(db, 'config', 'site'), { deadline: Timestamp.fromDate(d) });
+    await updateDoc(sdoc('config', 'site'), { deadline: Timestamp.fromDate(d) });
     toast('Deadline saved');
   } catch (ex) {
     toast(friendlyError(ex));
@@ -566,7 +635,7 @@ $('look-options').insertAdjacentHTML('beforeend', LOOKS.map((l) => `
 function useLook(id) {
   const look = isLook(id) ? id : DEFAULT_LOOK;
   applyLook(look);
-  try { localStorage.setItem('site-look', look); } catch { /* ignore */ }
+  try { localStorage.setItem(siteKey(slug, 'site-look'), look); } catch { /* ignore */ }
 }
 
 function showLook(id) {
@@ -584,7 +653,7 @@ const chosenLook = () => document.querySelector('input[name=look]:checked')?.val
 
 // Opens the guest site in the chosen look without saving it.
 $('lookPreview').addEventListener('click', () => {
-  window.open(`/?look=${chosenLook()}&intro`, '_blank', 'noopener');
+  window.open(`/${slug}?look=${chosenLook()}&intro`, '_blank', 'noopener');
 });
 
 $('lookForm').addEventListener('submit', async (e) => {
@@ -593,7 +662,7 @@ $('lookForm').addEventListener('submit', async (e) => {
   if (id === savedLook) return toast('That look is already in use.');
   $('lookSave').disabled = true;
   try {
-    await updateDoc(doc(db, 'config', 'site'), { theme: id });
+    await updateDoc(sdoc('config', 'site'), { theme: id });
     toast(`The site now uses ${LOOKS.find((l) => l.id === id).name}. The shared-link image updates after the next deploy.`);
   } catch (ex) {
     toast(friendlyError(ex));

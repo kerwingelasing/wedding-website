@@ -15,8 +15,9 @@
 <link rel="stylesheet" href="/src/looks.css">
 <link rel="stylesheet" href="/src/admin.css">
 <script>
-  // Apply the site look this browser last saw before first paint; admin.js confirms it from Firestore.
-  try { var look = localStorage.getItem('site-look'); if (/^(blush|golden|garden)$/.test(look)) document.documentElement.dataset.look = look; } catch (e) {}
+  // Apply the site look this browser last saw for this site (/admin/<slug>) before first paint;
+  // admin.js confirms it from Firestore.
+  try { var look = localStorage.getItem('site-look:' + (location.pathname.split('/').filter(Boolean)[1] || '').toLowerCase()); if (/^(blush|golden|garden)$/.test(look)) document.documentElement.dataset.look = look; } catch (e) {}
 </script>
 </head>
 <body>
@@ -42,16 +43,74 @@
     <p class="err" id="l-err" role="alert"></p>
     <button class="btn" type="submit" id="l-submit">Sign in</button>
   </form>
-  <p class="muted small" style="margin-top:24px"><a href="/">Back to the wedding site</a></p>
+  <p class="muted small" style="margin-top:24px"><a href="/" id="l-back">Back to the wedding site</a></p>
+</main>
+
+<!-- Site picker, plus the superadmin's tools -->
+<main class="admin-wrap" id="sites" hidden>
+  <div class="dash-head">
+    <h2 id="sites-title">Wedding sites</h2>
+    <div class="who"><span class="muted small" data-who></span> <button class="linkbtn small" data-signout>Sign out</button></div>
+  </div>
+  <p class="emu-note" data-emu hidden>Local test mode. You're using the emulator, not the live guest list.</p>
+  <p class="notice" id="sites-msg" hidden></p>
+
+  <ul class="site-list" id="site-list"></ul>
+  <p class="muted" id="sites-empty" hidden>No wedding sites yet.</p>
+
+  <div id="super-tools" hidden>
+    <section class="settings open-card">
+      <h3>Add a wedding site</h3>
+      <form id="newSiteForm" class="site-form" novalidate>
+        <label>Couple
+          <input id="ns-name" maxlength="120" placeholder="e.g. Juan & Maria" required>
+        </label>
+        <label>Web address
+          <span class="slug-field"><span class="muted" id="ns-origin"></span><input id="ns-slug" maxlength="40" placeholder="juan-and-maria" autocapitalize="none" spellcheck="false" required></span>
+        </label>
+        <label>Couple's emails (they manage the site)
+          <textarea id="ns-emails" rows="2" placeholder="juan@gmail.com, maria@gmail.com"></textarea>
+        </label>
+        <p class="muted small" style="margin:0">They sign in at /admin with Google, or with an email and password you create for them in the Firebase console. One email per line or separated by commas.</p>
+        <p class="err" id="ns-err" role="alert"></p>
+        <button class="btn small" type="submit" id="ns-save">Create site</button>
+      </form>
+    </section>
+
+    <section class="settings open-card">
+      <h3>Home page</h3>
+      <form id="homeForm" class="inline-form" novalidate>
+        <label><span>The bare address <span id="home-origin"></span> opens</span>
+          <select id="home-site"></select>
+        </label>
+        <button class="btn small" type="submit">Save</button>
+      </form>
+      <p class="muted small" style="margin:8px 0 0">Old personal links like /?code=ABCD2345 go to this site too.</p>
+    </section>
+
+    <section class="settings open-card" id="legacy" hidden>
+      <h3>Move the original site</h3>
+      <p class="muted small" style="margin:0 0 12px">The guest list, replies, and wedding details from before sites existed are still at the old location. Copy them into a new site; the bare address then opens it.</p>
+      <form id="legacyForm" class="inline-form" novalidate>
+        <label>New web address
+          <input id="lg-slug" maxlength="40" autocapitalize="none" spellcheck="false" required>
+        </label>
+        <button class="btn small" type="submit" id="lg-go">Move it</button>
+      </form>
+      <p class="muted small" id="lg-status" role="status" style="margin:8px 0 0"></p>
+      <button class="linkbtn small danger" type="button" id="lg-delete" hidden>Delete the old copy</button>
+    </section>
+  </div>
 </main>
 
 <!-- Dashboard -->
 <main class="admin-wrap" id="dash" hidden>
   <div class="dash-head">
     <h2>Guest dashboard</h2>
-    <div class="who"><span class="muted small" id="who"></span> <button class="linkbtn small" id="signOut">Sign out</button></div>
+    <div class="who"><a class="linkbtn small" href="/admin" id="allSites" hidden>All sites</a> <span class="muted small" data-who></span> <button class="linkbtn small" data-signout>Sign out</button></div>
   </div>
-  <p class="emu-note" id="emu-note" hidden>Local test mode. You're using the emulator, not the live guest list.</p>
+  <p class="muted small site-line" id="site-line"></p>
+  <p class="emu-note" data-emu hidden>Local test mode. You're using the emulator, not the live guest list.</p>
 
   <div class="tabs" role="tablist" aria-label="Dashboard sections">
     <button type="button" role="tab" id="tabbtn-guests" aria-controls="tab-guests" aria-selected="true">Guests</button>
@@ -119,7 +178,7 @@
   </div>
 
   <div id="tab-details" role="tabpanel" aria-labelledby="tabbtn-details" hidden>
-    <p class="muted small" style="max-width:none">Everything here shows on the wedding site as soon as you save. <a href="/" target="_blank" rel="noopener">Open the site</a> · <span id="d-saved"></span></p>
+    <p class="muted small" style="max-width:none">Everything here shows on the wedding site as soon as you save. <a href="/" target="_blank" rel="noopener" id="d-open">Open the site</a> · <span id="d-saved"></span></p>
     <form id="detailsForm" class="details" novalidate>
       <fieldset>
         <legend>The couple</legend>
@@ -270,6 +329,26 @@
       <button class="btn small" type="button" id="csv-go" disabled>Import</button>
     </div>
   </div>
+</dialog>
+
+<!-- Edit a site (superadmin) -->
+<dialog id="siteDlg" aria-labelledby="siteDlgTitle">
+  <form id="siteForm" method="dialog" novalidate>
+    <h3 id="siteDlgTitle">Edit site</h3>
+    <p class="muted small" id="sd-address"></p>
+    <label>Couple
+      <input id="sd-name" maxlength="120" required>
+    </label>
+    <label>Couple's emails
+      <textarea id="sd-emails" rows="3"></textarea>
+    </label>
+    <p class="err" id="sd-err" role="alert"></p>
+    <div class="dlg-actions">
+      <button class="linkbtn small danger" type="button" id="sd-delete" style="margin-right:auto">Delete site</button>
+      <button class="btn ghost small" type="button" data-close>Cancel</button>
+      <button class="btn small" type="submit" id="sd-save">Save</button>
+    </div>
+  </form>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>

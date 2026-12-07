@@ -115,3 +115,19 @@ code{font-size:.92em;background:var(--surface);border:1px solid var(--line);bord
 .google-btn svg{flex:none}
 .or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;margin:20px 0;max-width:none}
 .or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+
+/* Site picker and superadmin tools */
+.site-list{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:12px}
+.site-list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px}
+.site-list .site-name{font-family:var(--serif);font-size:20px;text-decoration:none;color:inherit}
+.site-list .site-name:hover{color:var(--gold)}
+.site-list .site-addr{flex-basis:100%;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.site-list .site-acts{display:flex;gap:12px;flex-wrap:wrap}
+.open-card h3{margin:0 0 12px}
+.site-form{display:grid;gap:12px;max-width:560px}
+.site-form .btn{justify-self:start}
+.slug-field{display:flex;align-items:center;gap:4px;margin-top:6px}
+.slug-field span{font-size:14px;white-space:nowrap}
+.slug-field input{margin-top:0}
+.site-line{margin:-12px 0 20px;max-width:none}
+.site-line a{color:inherit}

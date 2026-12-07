@@ -1,6 +1,6 @@
 // "Wedding details" tab: the couple edits everything guests see on the site.
 // Saved to config/content (public read, admin write; shape checked in firestore.rules).
-import { doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
+import { onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
 import { isHex, mergeContent } from './content.js';
 import { escapeHtml as esc } from './codes.js';
 
@@ -32,7 +32,7 @@ const LISTS = {
 
 const manila = (d) => new Date(d).toLocaleString('sv-SE', { timeZone: 'Asia/Manila' }).slice(0, 16).replace(' ', 'T');
 
-let db;
+let contentRef; // () => the site's config/content doc
 let toast;
 let friendlyError;
 let onNames;
@@ -40,7 +40,7 @@ let dirty = false;
 let unsub = null;
 
 export function initDetails(opts) {
-  ({ db, toast, friendlyError, onNames } = opts);
+  ({ contentRef, toast, friendlyError, onNames } = opts);
 
   for (const [key, def] of Object.entries(LISTS)) {
     const wrap = document.querySelector(`[data-list="${key}"]`);
@@ -65,7 +65,7 @@ export function initDetails(opts) {
 let lastSaved = mergeContent(null);
 
 export function startDetails() {
-  unsub = onSnapshot(doc(db, 'config', 'content'), (snap) => {
+  unsub = onSnapshot(contentRef(), (snap) => {
     const data = snap.exists() ? snap.data() : null;
     lastSaved = mergeContent(data);
     onNames?.(lastSaved);
@@ -214,7 +214,7 @@ async function save(e) {
     // Shared-link previews (Messenger, Viber) are written into the page at deploy time.
     const previewChanged = c.couple.first !== lastSaved.couple.first || c.couple.second !== lastSaved.couple.second
       || c.ceremonyStart !== lastSaved.ceremonyStart || c.place !== lastSaved.place;
-    await setDoc(doc(db, 'config', 'content'), { ...c, updatedAt: serverTimestamp() });
+    await setDoc(contentRef(), { ...c, updatedAt: serverTimestamp() });
     setDirty(false);
     toast(previewChanged
       ? 'Saved. Guests see it now; the shared-link preview and image update after the next deploy.'

@@ -8,8 +8,8 @@
 <meta property="og:title" content="%TITLE%">
 <meta property="og:description" content="%DESCRIPTION%">
 <meta property="og:type" content="website">
-<meta property="og:url" content="%SITE_URL%/">
-<meta property="og:image" content="%SITE_URL%/og-image.png">
+<meta property="og:url" content="%OG_URL%">
+<meta property="og:image" content="%OG_IMAGE%">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="%DESCRIPTION%">
@@ -27,9 +27,11 @@
   // Show the opening scene once per browser session (add ?intro to the URL to see it again).
   try { if (!sessionStorage.getItem('intro-seen') || new URLSearchParams(location.search).has('intro')) document.documentElement.classList.add('intro-on'); }
   catch (e) { document.documentElement.classList.add('intro-on'); }
-  // Apply the site look before first paint: a ?look= preview, else the look this browser last saw.
+  // Apply the site look before first paint: a ?look= preview, else the look this browser last saw
+  // for this couple's site (/<slug>).
   try {
-    var look = new URLSearchParams(location.search).get('look') || (JSON.parse(localStorage.getItem('site-content')) || {}).theme;
+    var slug = location.pathname.split('/').filter(Boolean)[0] || '';
+    var look = new URLSearchParams(location.search).get('look') || (JSON.parse(localStorage.getItem('site-content:' + slug.toLowerCase())) || {}).theme;
     if (/^(blush|golden|garden)$/.test(look)) document.documentElement.dataset.look = look;
   } catch (e) {}
 </script>
@@ -218,6 +220,13 @@
   <div class="sig" id="sig"></div>
   <div id="signoff"></div>
 </footer>
+
+<!-- Shown instead of the site when the address doesn't match a wedding -->
+<main class="nosite" id="nosite" hidden>
+  <p class="nosite-mark" aria-hidden="true">✦</p>
+  <h1 id="nosite-title">We couldn't find this wedding</h1>
+  <p class="muted" id="nosite-text">Check the link from your invitation. It should end with the couple's names, like /paolo-and-bea.</p>
+</main>
 
 <script type="module" src="/src/main.js"></script>
 </body>

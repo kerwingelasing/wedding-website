@@ -3,11 +3,12 @@ import { CODE_PATTERN, normalizeCode } from './codes.js';
 
 const $ = (id) => document.getElementById(id);
 const STATES = ['rsvp-loading', 'rsvp-code', 'rsvp-invite', 'rsvp-thanks', 'rsvp-closed'];
-const CODE_KEY = 'rsvp-code';
-const replyKey = (code) => `rsvp-reply-${code}`;
+// Remembered per site, so a guest invited to two weddings keeps both codes.
+let CODE_KEY = 'rsvp-code';
+const replyKey = (code) => `rsvp-reply-${slug}-${code}`;
 
 let invite = null; // { code, name, maxSeats }
-let db, content, deadline, deadlineLabel, thanksLine;
+let db, slug, content, deadline, deadlineLabel, thanksLine;
 
 // Storage can throw in private browsing; the site must work without it.
 const store = {
@@ -36,7 +37,8 @@ function withTimeout(promise, ms = 15000) {
 
 // main.js loads the wedding details and the deadline (config/site, also enforced by the rules) first.
 export async function initRsvp(opts) {
-  ({ db, content, deadline, deadlineLabel, thanksLine } = opts);
+  ({ db, slug, content, deadline, deadlineLabel, thanksLine } = opts);
+  CODE_KEY = `rsvp-code:${slug}`;
   $('rsvp-intro').textContent =
     `Please reply by ${deadlineLabel}. Enter the code from your invitation, or open the personal link we sent you.`;
   $('codeForm').addEventListener('submit', onCodeSubmit);
@@ -59,7 +61,7 @@ async function lookup(code, { fromLink = false } = {}) {
 
   let snap;
   try {
-    snap = await withTimeout(getDoc(doc(db, 'invites', code)));
+    snap = await withTimeout(getDoc(doc(db, 'sites', slug, 'invites', code)));
   } catch {
     show('rsvp-code');
     $('f-code').value = code;
@@ -171,7 +173,7 @@ async function onRsvpSubmit(e) {
   btn.disabled = true;
   btn.textContent = 'Sending…';
   try {
-    await withTimeout(setDoc(doc(db, 'rsvps', invite.code), { ...reply, submittedAt: serverTimestamp() }), 20000);
+    await withTimeout(setDoc(doc(db, 'sites', slug, 'rsvps', invite.code), { ...reply, submittedAt: serverTimestamp() }), 20000);
     store.set(replyKey(invite.code), reply);
     showThanks(reply);
   } catch (ex) {

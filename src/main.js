@@ -8,11 +8,14 @@ import { initRsvp } from './rsvp.js';
 import { initIntro, initReveals } from './intro.js';
 import { drawBlooms, drawRidge, scatter } from './decor.js';
 import { DEFAULT_LOOK, applyLook, isLook } from './looks.js';
+import { isSlug, siteKey, slugFromPath } from './sites.js';
 
 initIntro();
 
 const $ = (id) => document.getElementById(id);
-const CACHE_KEY = 'site-content';
+// Each couple's site is at /<slug>; its data lives under sites/<slug> in Firestore.
+const slug = slugFromPath();
+const CACHE_KEY = siteKey(slug, 'site-content');
 
 const db = getFirestore(app);
 if (useEmulators) connectFirestoreEmulator(db, ...FIRESTORE_EMULATOR);
@@ -104,15 +107,18 @@ function render(c, deadline) {
 // browser saw right away, then the live one. First visits wait briefly so the defaults don't flash.
 async function load() {
   const cached = cache.get();
+  const siteDoc = (...path) => doc(db, 'sites', slug, ...path);
   let deadline = new Date(cached?.deadline || defaults.rsvpDeadline);
   if (cached?.content) render(mergeContent(cached.content), deadline);
 
   let saved = cached?.content ?? null;
   try {
     const [contentSnap, siteSnap] = await withTimeout(
-      Promise.all([getDoc(doc(db, 'config', 'content')), getDoc(doc(db, 'config', 'site'))]),
+      Promise.all([getDoc(siteDoc('config', 'content')), getDoc(siteDoc('config', 'site'))]),
       8000,
     );
+    // Every site gets config/site when it's created, so no config/site means no such wedding.
+    if (!siteSnap.exists()) return noSite();
     saved = contentSnap.exists() ? contentSnap.data() : null;
     const d = siteSnap.exists() && siteSnap.data().deadline;
     if (d?.toDate) deadline = d.toDate();
@@ -125,7 +131,35 @@ async function load() {
   const c = mergeContent(saved);
   render(c, deadline);
   initReveals(); // after the final render, so it tracks the elements that stay
-  initRsvp({ db, content: c, deadline, deadlineLabel: fullDate(deadline), thanksLine: `See you on ${monthDay(c.ceremonyStart)}!` });
+  initRsvp({ db, slug, content: c, deadline, deadlineLabel: fullDate(deadline), thanksLine: `See you on ${monthDay(c.ceremonyStart)}!` });
 }
 
-load();
+// "We couldn't find this wedding" (or, at the bare address, a plain note).
+function noSite({ title = "We couldn't find this wedding", text } = {}) {
+  document.documentElement.classList.remove('intro-on');
+  $('intro')?.remove();
+  document.body.classList.remove('loading-content');
+  document.body.classList.add('no-site');
+  document.title = title;
+  $('nosite-title').textContent = title;
+  if (text) $('nosite-text').textContent = text;
+  $('nosite').inert = false;
+  $('nosite').hidden = false;
+}
+
+// The bare address sends guests to the home site the superadmin picked, keeping ?code= so
+// personal links sent before sites existed still work.
+async function goHome() {
+  try {
+    const snap = await withTimeout(getDoc(doc(db, 'platform', 'settings')), 8000);
+    const home = snap.exists() ? snap.data().homeSite : '';
+    if (isSlug(home)) return location.replace(`/${home}${location.search}${location.hash}`);
+    noSite({ title: 'Wedding websites', text: 'Open the link from your invitation to see the wedding site.' });
+  } catch {
+    noSite({ title: 'Wedding websites', text: "We couldn't load this page. Check your connection, or open the link from your invitation." });
+  }
+}
+
+if (slug) load();
+else if (location.pathname.split('/').filter(Boolean).length === 0) goHome();
+else noSite();
