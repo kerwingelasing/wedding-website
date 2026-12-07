@@ -1,11 +1,56 @@
 rules_version = '2';
 
+// Many couples, one project. Each couple's wedding lives under sites/{slug}:
+//   sites/{slug}                    private: { name, adminEmails, createdAt }
+//   sites/{slug}/invites/{code}     public get by code
+//   sites/{slug}/rsvps/{code}       guests write, site admins read
+//   sites/{slug}/config/{site|content}  public read
+// superadmins/{uid}  (added in the Firebase console) can create sites and pick their admins.
+// platform/settings  public: { homeSite, sites }  (where the bare address goes; slugs for link previews)
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isAdmin() {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSuper() {
+      return signedIn() && exists(/databases/$(database)/documents/superadmins/$(request.auth.uid));
+    }
+
+    // Site admins are named by email, so the superadmin can add a couple before they ever sign in.
+    // The email must be verified (Google accounts are), or anyone could sign up with it.
+    function verifiedEmail() {
+      return signedIn() && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function siteDoc(s) {
+      return /databases/$(database)/documents/sites/$(s);
+    }
+
+    function isSiteAdmin(s) {
+      return isSuper()
+        || (verifiedEmail() && exists(siteDoc(s)) && myEmail() in get(siteDoc(s)).data.adminEmails);
+    }
+
+    // Lowercase words joined by single hyphens, 3 to 40 characters. Keep in step with src/sites.js.
+    function validSlug(s) {
+      return s.matches('^[a-z0-9]+(-[a-z0-9]+)*$') && s.size() >= 3 && s.size() <= 40
+        && !(s in ['admin', 'assets', 'og', 'index', 'favicon', 'api', 'www', 'login', 'super', 'superadmin', 'platform', 'sites', 'og-image']);
+    }
+
+    function validSite(d) {
+      return d.keys().hasAll(['name', 'adminEmails', 'createdAt'])
+        && d.keys().hasOnly(['name', 'adminEmails', 'createdAt'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 120
+        && d.adminEmails is list && d.adminEmails.size() <= 10
+        && d.createdAt is timestamp;
     }
 
     // Same alphabet as src/codes.js: no 0/O, 1/I/L.
@@ -32,8 +77,8 @@ service cloud.firestore {
 
     // Shape and seat limit, shared by guests and admins. getAfter lets an admin raise
     // maxSeats and record a bigger reply in the same batch.
-    function validRsvp(code, d) {
-      let inv = /databases/$(database)/documents/invites/$(code);
+    function validRsvp(s, code, d) {
+      let inv = /databases/$(database)/documents/sites/$(s)/invites/$(code);
       return existsAfter(inv)
         && d.keys().hasAll(rsvpFields())
         && d.keys().hasOnly(rsvpFields())
@@ -44,39 +89,16 @@ service cloud.firestore {
         && d.phone is string && d.phone.size() <= 20
         && d.phone.matches('^[0-9+() -]*$')
         && d.message is string && d.message.size() <= 500
-        && d.submittedAt == request.time;
+        && d.submittedAt is timestamp;
     }
 
-    function beforeDeadline() {
-      return request.time < get(/databases/$(database)/documents/config/site).data.deadline;
-    }
-
-    // One doc per invitation. Guests can fetch their own by code; nobody can list them.
-    match /invites/{code} {
-      allow get: if true;
-      allow list: if isAdmin();
-      allow create, update: if isAdmin() && validCode(code) && validInvite(request.resource.data);
-      allow delete: if isAdmin();
-    }
-
-    // Replies are private. Guests can write (not read) until the deadline; admins can also
-    // record replies received by text or phone, after the deadline too.
-    match /rsvps/{code} {
-      allow read: if isAdmin();
-      allow create, update: if validRsvp(code, request.resource.data)
-        && (isAdmin() || beforeDeadline());
-      allow delete: if isAdmin();
-    }
-
-    match /admins/{uid} {
-      // A signed-in user may check whether they are an admin.
-      allow get: if request.auth != null && request.auth.uid == uid;
-      allow read, write: if isAdmin();
+    function beforeDeadline(s) {
+      return request.time < get(/databases/$(database)/documents/sites/$(s)/config/site).data.deadline;
     }
 
     // Wedding details the couple edits on the dashboard. Limits match src/details-editor.js.
-    function shortText(s, min) {
-      return s is string && s.size() >= min && s.size() <= 200;
+    function shortText(t, min) {
+      return t is string && t.size() >= min && t.size() <= 200;
     }
 
     function listOf(l, max) {
@@ -104,14 +126,70 @@ service cloud.firestore {
         && d.updatedAt == request.time;
     }
 
-    match /config/{docId} {
+    match /superadmins/{uid} {
+      // A signed-in user may check whether they are a superadmin. Added in the console only.
+      allow get: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /platform/settings {
       allow read: if true;
-      allow write: if isAdmin()
-        && (docId != 'site' || request.resource.data.deadline is timestamp)
-        // Site look picked on the dashboard. Keep in step with src/looks.js.
-        && (docId != 'site' || !('theme' in request.resource.data)
-            || request.resource.data.theme in ['blush', 'golden', 'garden'])
-        && (docId != 'content' || validContent(request.resource.data));
+      allow write: if isSuper()
+        && request.resource.data.keys().hasOnly(['homeSite', 'sites'])
+        && request.resource.data.homeSite is string
+        && request.resource.data.sites is list && request.resource.data.sites.size() <= 500;
+    }
+
+    match /sites/{s} {
+      allow get: if isSiteAdmin(s);
+      // "Which sites can I manage?" A couple may only ask for sites that name their own email.
+      allow list: if isSuper() || (verifiedEmail() && myEmail() in resource.data.adminEmails);
+      allow create, update: if isSuper() && validSlug(s) && validSite(request.resource.data);
+      allow delete: if isSuper();
+
+      // One doc per invitation. Guests can fetch their own by code; nobody can list them.
+      match /invites/{code} {
+        allow get: if true;
+        allow list: if isSiteAdmin(s);
+        allow create, update: if isSiteAdmin(s) && validCode(code) && validInvite(request.resource.data);
+        allow delete: if isSiteAdmin(s);
+      }
+
+      // Replies are private. Guests can write (not read) until the deadline, stamped with the
+      // server time. Admins can also record replies received by text or phone, after the deadline
+      // too, and keep an earlier time when moving replies between sites.
+      match /rsvps/{code} {
+        allow read: if isSiteAdmin(s);
+        allow create, update: if validRsvp(s, code, request.resource.data)
+          && ((isSiteAdmin(s) && request.resource.data.submittedAt <= request.time)
+              || (beforeDeadline(s) && request.resource.data.submittedAt == request.time));
+        allow delete: if isSiteAdmin(s);
+      }
+
+      match /config/{docId} {
+        allow read: if true;
+        allow delete: if isSuper();
+        allow create, update: if isSiteAdmin(s) && docId in ['site', 'content']
+          && (docId != 'site' || request.resource.data.deadline is timestamp)
+          // Site look picked on the dashboard. Keep in step with src/looks.js.
+          && (docId != 'site' || !('theme' in request.resource.data)
+              || request.resource.data.theme in ['blush', 'golden', 'garden'])
+          && (docId != 'content' || validContent(request.resource.data));
+      }
+    }
+
+    // The original single-couple data, from before sites existed. Read-only, so a superadmin
+    // can move it into a site from the dashboard, then delete it.
+    match /invites/{code} {
+      allow read, delete: if isSuper();
+    }
+    match /rsvps/{code} {
+      allow read, delete: if isSuper();
+    }
+    match /config/{docId} {
+      allow read, delete: if isSuper();
+    }
+    match /admins/{uid} {
+      allow read, delete: if isSuper();
     }
   }
 }

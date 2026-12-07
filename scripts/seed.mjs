@@ -4,7 +4,10 @@
 //   npm run emulators   (in one terminal)
 //   npm run seed        (in another)
 //
-// Local admin login: admin@example.com / local-admin-pass (emulator only).
+// Local logins (emulator only):
+//   superadmin  super@example.com / local-super-pass   sees every site at /admin
+//   couple      admin@example.com / local-admin-pass   manages /paolo-and-bea
+// Also leaves a small copy of the original single-couple data, to try "Move the original site".
 process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8085';
 process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';
 
@@ -13,11 +16,21 @@ import { getAuth } from 'firebase-admin/auth';
 import { getFirestore, Timestamp, FieldValue } from 'firebase-admin/firestore';
 import { content } from '../src/content.js';
 
-const ADMIN = { email: 'admin@example.com', password: 'local-admin-pass' };
+const SUPER = { email: 'super@example.com', password: 'local-super-pass' };
+const COUPLE = { email: 'admin@example.com', password: 'local-admin-pass', emailVerified: true };
 
 initializeApp({ projectId: 'demo-wedding' });
 const auth = getAuth();
 const db = getFirestore();
+
+async function user(u) {
+  try {
+    const found = await auth.getUserByEmail(u.email);
+    return auth.updateUser(found.uid, u);
+  } catch {
+    return auth.createUser(u);
+  }
+}
 
 // [code, name, maxSeats, table, reply]  reply: [attending, seats, phone, message] or null for pending
 const guests = [
@@ -31,26 +44,47 @@ const guests = [
   ['HUSAYFAM', 'Husay Family', 4, '', null],
 ];
 
-let user;
-try {
-  user = await auth.getUserByEmail(ADMIN.email);
-} catch {
-  user = await auth.createUser(ADMIN);
-}
+const superUser = await user(SUPER);
+await user(COUPLE);
 
-const batch = db.batch();
-batch.set(db.doc(`admins/${user.uid}`), { email: ADMIN.email });
-batch.set(db.doc('config/site'), { deadline: Timestamp.fromDate(new Date(content.rsvpDeadline)) });
+const deadline = Timestamp.fromDate(new Date(content.rsvpDeadline));
 const { rsvpDeadline, ...details } = content;
-batch.set(db.doc('config/content'), { ...details, updatedAt: FieldValue.serverTimestamp() });
+const batch = db.batch();
+
+batch.set(db.doc(`superadmins/${superUser.uid}`), { email: SUPER.email });
+batch.set(db.doc('platform/settings'), { homeSite: 'paolo-and-bea', sites: ['paolo-and-bea', 'juan-and-maria'] });
+
+// Site 1: the sample couple, with guests
+batch.set(db.doc('sites/paolo-and-bea'), { name: 'Paolo & Bea', adminEmails: [COUPLE.email], createdAt: FieldValue.serverTimestamp() });
+batch.set(db.doc('sites/paolo-and-bea/config/site'), { deadline });
+batch.set(db.doc('sites/paolo-and-bea/config/content'), { ...details, updatedAt: FieldValue.serverTimestamp() });
 for (const [code, name, maxSeats, table, reply] of guests) {
-  batch.set(db.doc(`invites/${code}`), { name, maxSeats, table, createdAt: FieldValue.serverTimestamp() });
+  batch.set(db.doc(`sites/paolo-and-bea/invites/${code}`), { name, maxSeats, table, createdAt: FieldValue.serverTimestamp() });
   if (reply) {
     const [attending, seats, phone, message] = reply;
-    batch.set(db.doc(`rsvps/${code}`), { attending, seats, phone, message, submittedAt: FieldValue.serverTimestamp() });
+    batch.set(db.doc(`sites/paolo-and-bea/rsvps/${code}`), { attending, seats, phone, message, submittedAt: FieldValue.serverTimestamp() });
   }
 }
+
+// Site 2: another couple, golden look, no guests yet
+batch.set(db.doc('sites/juan-and-maria'), { name: 'Juan & Maria', adminEmails: ['juan@example.com'], createdAt: FieldValue.serverTimestamp() });
+batch.set(db.doc('sites/juan-and-maria/config/site'), { deadline, theme: 'golden' });
+batch.set(db.doc('sites/juan-and-maria/config/content'), {
+  ...details, couple: { first: 'Juan', second: 'Maria', monogram: 'J & M' }, updatedAt: FieldValue.serverTimestamp(),
+});
+
+// The original single-couple layout (before sites), for trying the move
+batch.set(db.doc('config/site'), { deadline, theme: 'garden' });
+batch.set(db.doc('config/content'), {
+  ...details, couple: { first: 'Leo', second: 'Ana', monogram: 'L & A' }, updatedAt: FieldValue.serverTimestamp(),
+});
+batch.set(db.doc('admins/old-couple'), { email: 'ana@example.com' });
+batch.set(db.doc('invites/PREVGS22'), { name: 'Old Guest', maxSeats: 2, table: '', createdAt: FieldValue.serverTimestamp() });
+batch.set(db.doc('invites/PREVGS33'), { name: 'Another Old Guest', maxSeats: 1, table: '2', createdAt: FieldValue.serverTimestamp() });
+batch.set(db.doc('rsvps/PREVGS22'), { attending: true, seats: 2, phone: '0917 000 0000', message: 'Hi!', submittedAt: FieldValue.serverTimestamp() });
+
 await batch.commit();
 
-console.log(`Seeded ${guests.length} invites, admin ${ADMIN.email} (uid ${user.uid}).`);
-console.log('Try a guest link: http://localhost:5173/?code=PENDNG42');
+console.log(`Seeded 2 sites (${guests.length} invites on /paolo-and-bea) and the original data.`);
+console.log(`Superadmin: ${SUPER.email} / ${SUPER.password}   Couple: ${COUPLE.email} / ${COUPLE.password}`);
+console.log('Try: http://localhost:5173/paolo-and-bea?code=PENDNG42  and  http://localhost:5173/admin');
