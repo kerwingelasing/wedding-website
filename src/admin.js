@@ -177,6 +177,7 @@ onAuthStateChanged(auth, async (user) => {
     // Only one site: skip the list.
     slug = list[0].slug;
     history.replaceState(null, '', `/admin/${slug}`);
+    delete document.documentElement.dataset.admin;
     loadSiteLook();
   }
   if (!list.some((s) => s.slug === slug)) {

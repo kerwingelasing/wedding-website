@@ -6,7 +6,6 @@ import {
 } from 'firebase/firestore';
 import { content as defaults } from './content.js';
 import { CODE_PATTERN, escapeHtml as esc } from './codes.js';
-import { DEFAULT_LOOK, applyLook } from './looks.js';
 import { isEmail, isSlug, normalizeEmail, slugify } from './sites.js';
 
 const $ = (id) => document.getElementById(id);
@@ -59,7 +58,8 @@ export async function showSites({ user, isSuper, list, message = '' }) {
   sites = list;
   $('sites-title').textContent = isSuper ? 'Wedding sites' : 'Your wedding sites';
   document.title = 'Wedding sites · dashboard';
-  applyLook(DEFAULT_LOOK);
+  // Plain neutral colors here, not a couple's look.
+  document.documentElement.dataset.admin = 'plain';
   $('sites-msg').hidden = !message;
   $('sites-msg').textContent = message;
   $('super-tools').hidden = !isSuper;

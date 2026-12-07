@@ -131,3 +131,16 @@ code{font-size:.92em;background:var(--surface);border:1px solid var(--line);bord
 .slug-field input{margin-top:0}
 .site-line{margin:-12px 0 20px;max-width:none}
 .site-line a{color:inherit}
+
+/* Superadmin pages (/admin with no site): plain neutral colors, not any couple's look.
+   html:root beats the look rules in styles.css and looks.css. */
+html:root[data-admin="plain"]{
+  --bg:#F6F6F7; --surface:#FFFFFF; --ink:#1C1C1F; --muted:#66666E; --line:#E2E2E6;
+  --gold:#8A8A93; --leaf:#2E3440;
+}
+@media (prefers-color-scheme: dark){
+  html:root[data-admin="plain"]{
+    --bg:#141416; --surface:#1D1D20; --ink:#EDEDEF; --muted:#A1A1AA; --line:#2E2E33;
+    --gold:#71717A; --leaf:#D4D4D8;
+  }
+}
