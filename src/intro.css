@@ -35,16 +35,8 @@ html.intro-on body{overflow:hidden}
 .face.front::after{content:"";position:absolute;top:0;bottom:0;width:1px;background:var(--seam)}
 .door.left .face.front::after{right:0}
 .door.right .face.front::after{left:0}
-.intro{--seam:color-mix(in srgb,var(--gold) 45%,transparent);--bow:clamp(220px,min(76vw,43vh),440px)}
-.face.back{transform:rotateY(180deg);
-  background:linear-gradient(90deg,color-mix(in srgb,var(--paper) 82%,var(--ink)),var(--paper) 70%)}
-/* The doors are card stock: a thin edge shows as they swing, and they catch less light as they open */
-.door .edge{position:absolute;top:0;bottom:0;width:9px;
-  background:linear-gradient(90deg,color-mix(in srgb,var(--paper) 86%,var(--ink)),color-mix(in srgb,var(--paper) 94%,var(--gold)))}
-.door.left .edge{right:0;transform-origin:right center;transform:rotateY(-90deg)}
-.door.right .edge{left:0;transform-origin:left center;transform:rotateY(90deg)}
-.face.front{transition:box-shadow 1.5s ease}
-.intro.open .face.front{box-shadow:inset 0 0 0 100vmax rgba(40,20,20,.14)}
+.intro{--seam:color-mix(in srgb,var(--gold) 45%,transparent);--bow:clamp(220px,min(78vw,52vh),460px)}
+.face.back{transform:rotateY(180deg);background:linear-gradient(90deg,#B89766,#E6D8BD 55%,#D9C4A0)}
 
 
 .intro-hint{position:absolute;left:50%;translate:-50% 0;width:max-content;bottom:calc(env(safe-area-inset-bottom,0px) + 9vh);text-align:center;margin:0;
@@ -52,46 +44,31 @@ html.intro-on body{overflow:hidden}
   color:var(--muted);font-size:14px;transition:opacity .4s ease;animation:hint 2.4s ease-in-out 1.2s infinite}
 @keyframes hint{50%{opacity:.45}}
 
-/* Satin bow: a recolored photo per site look (see intro.js), with a soft shadow so it lifts off
-   the doors. It's cut into three pieces from the same image: the knot, and the left and right halves
-   (each a loop and its tail; the split runs down the empty gap between the tails). It sways from the
-   knot while waiting. On tap the knot loosens and the halves are pulled out sideways to the door
-   edges, fading; after a short pause the doors open. */
+/* Ribbon and bow */
 .ribbon{position:absolute;left:0;right:0;top:50%;height:0;padding:0;border:0;background:none;cursor:pointer;color:inherit}
 .ribbon:focus-visible{outline:none}
 .ribbon:focus-visible .bow{outline:2px solid var(--gold);outline-offset:6px;border-radius:12px}
-.bow{position:absolute;left:50%;top:0;display:block;width:var(--bow);aspect-ratio:760/822;
-  transform:translate(-50%,-30%);transform-origin:50% 30%;
-  filter:drop-shadow(0 16px 18px rgba(60,30,30,.25)) drop-shadow(0 2px 3px rgba(60,30,30,.12));
-  transition:opacity .5s ease;animation:bow-sway 5s ease-in-out infinite alternate}
-.bow:not(.ready){opacity:0}
-@keyframes bow-sway{from{rotate:-1.6deg}to{rotate:1.8deg}}
-.bow-part{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
-/* Knot: x 40-60%, y 21-39% of the image; the halves leave exactly that window to the knot piece. */
-.bow-part.k{clip-path:inset(21% 40% 61% 40%);transform-origin:50% 30%}
-.bow-part.l{clip-path:polygon(0 0,50.5% 0,50.5% 21%,40% 21%,40% 39%,50.5% 39%,50.5% 100%,0 100%);transform-origin:42% 30%}
-.bow-part.r{clip-path:polygon(49.5% 0,100% 0,100% 100%,49.5% 100%,49.5% 39%,60% 39%,60% 21%,49.5% 21%);transform-origin:58% 30%}
+.band{position:absolute;top:calc(var(--bow) * -.0525);height:calc(var(--bow) * .105);
+  background:linear-gradient(180deg,#F6EFE3,#E6D8BD 45%,#D6C09A 100%);
+  box-shadow:0 1px 0 rgba(156,122,67,.35),0 -1px 0 rgba(156,122,67,.2),0 6px 14px rgba(30,59,48,.12);
+  transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .6s ease}
+.band.l{left:0;right:50%}
+.band.r{left:50%;right:0}
+.bow{position:absolute;left:50%;top:0;width:var(--bow);transform:translate(-50%,-44%);
+  filter:drop-shadow(0 8px 12px rgba(30,59,48,.18));transition:transform .2s ease}
+.ribbon:hover .bow{transform:translate(-50%,-44%) scale(1.03)}
+.bow .loop,.bow .tail,.bow .knot{transform-box:fill-box;transition:transform .6s cubic-bezier(.5,0,.2,1),opacity .45s ease}
+.bow .loop.l{transform-origin:100% 60%}
+.bow .loop.r{transform-origin:0 60%}
+.bow .tail{transform-origin:50% 0}
 
-.intro.untie .bow{animation:none}
-/* Once untied, feather each half's inner edge so the ends read as soft gathered ribbon, not a cut */
-.intro.untie .bow-part.l{-webkit-mask-image:linear-gradient(to right,#000 37%,transparent 50%);mask-image:linear-gradient(to right,#000 37%,transparent 50%)}
-.intro.untie .bow-part.r{-webkit-mask-image:linear-gradient(to left,#000 37%,transparent 50%);mask-image:linear-gradient(to left,#000 37%,transparent 50%)}
-/* As in the reference: the knot loosens, then the bow splits down the middle and each half is
-   pulled straight out sideways toward its door's outer edge, dropping a little, fading as it goes. */
-.intro.untie .bow-part.k{animation:knot-undo .4s cubic-bezier(.5,0,.6,1) forwards}
-.intro.untie .bow-part.l{animation:half-slide-l .95s cubic-bezier(.4,0,.3,1) .12s forwards}
-.intro.untie .bow-part.r{animation:half-slide-r .95s cubic-bezier(.4,0,.3,1) .12s forwards}
-@keyframes knot-undo{40%{scale:1.1 .9;opacity:.9}100%{scale:.6 .75;opacity:0}}
-@keyframes half-slide-l{
-  15%{translate:-3% 0;opacity:.95}
-  45%{translate:-16% 4%;rotate:-2deg;opacity:.85}
-  75%{translate:-46% 10%;rotate:-4deg;opacity:.5}
-  100%{translate:-72% 14%;rotate:-5deg;opacity:0}}
-@keyframes half-slide-r{
-  15%{translate:3% 0;opacity:.95}
-  45%{translate:16% 4%;rotate:2deg;opacity:.85}
-  75%{translate:46% 10%;rotate:4deg;opacity:.5}
-  100%{translate:72% 14%;rotate:5deg;opacity:0}}
+/* Opening sequence */
+.intro.untie .band.l{transform:translateX(-35%);opacity:0}
+.intro.untie .band.r{transform:translateX(35%);opacity:0}
+.intro.untie .bow .loop.l{transform:scale(.35) rotate(-25deg);opacity:0}
+.intro.untie .bow .loop.r{transform:scale(.35) rotate(25deg);opacity:0}
+.intro.untie .bow .knot{transform:scale(.4);opacity:0}
+.intro.untie .bow .tail{transform:translateY(40%) rotate(4deg);opacity:0}
 .intro.untie .intro-hint{opacity:0;animation:none}
 .intro.open .door.left{transform:rotateY(-108deg)}
 .intro.open .door.right{transform:rotateY(108deg)}
@@ -109,9 +86,7 @@ html.intro-on .hero .petal,html.intro-on .hero .sparkle{animation-play-state:pau
 .reveal.in{opacity:1;transform:none}
 
 @media (prefers-reduced-motion: reduce){
-  .door,.face.front{transition:none}
-  .bow,.intro.untie .bow-part.k,.intro.untie .bow-part.l,.intro.untie .bow-part.r{animation:none}
-  .intro.untie .bow{animation:none;opacity:0;transition:opacity .3s ease}
+  .door,.band,.bow .loop,.bow .tail,.bow .knot{transition:none}
   .intro{transition:opacity .4s ease}
   .intro.open{opacity:0}
   .intro.open .door.left,.intro.open .door.right{transform:none}
