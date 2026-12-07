@@ -121,7 +121,7 @@ function showTab(name) {
   }
 }
 for (const t of TABS) $(`tabbtn-${t}`).addEventListener('click', () => showTab(t));
-document.querySelector('.tabs').addEventListener('keydown', (e) => {
+document.querySelector('#dash .tabs').addEventListener('keydown', (e) => {
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   const i = TABS.findIndex((t) => $(`tabbtn-${t}`).getAttribute('aria-selected') === 'true');
   const next = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
@@ -152,9 +152,11 @@ onAuthStateChanged(auth, async (user) => {
 
   let isSuper = user.emailVerified && SUPERADMIN_EMAILS.includes(normalizeEmail(user.email));
   if (!isSuper) {
-    try {
-      isSuper = (await getDoc(doc(db, 'superadmins', user.uid))).exists();
-    } catch { /* treated as not a superadmin */ }
+    // Added on the Accounts tab (by email) or in the console (by uid).
+    const checks = [getDoc(doc(db, 'superadmins', user.uid))];
+    if (user.emailVerified) checks.push(getDoc(doc(db, 'superadminEmails', normalizeEmail(user.email))));
+    const found = await Promise.all(checks.map((p) => p.then((snap) => snap.exists()).catch(() => false)));
+    isSuper = found.some(Boolean);
   }
 
   // Couples are recognized by email, so it has to be one they've proven they own.

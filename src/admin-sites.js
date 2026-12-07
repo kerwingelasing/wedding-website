@@ -6,6 +6,8 @@ import {
 } from 'firebase/firestore';
 import { content as defaults } from './content.js';
 import { CODE_PATTERN, escapeHtml as esc } from './codes.js';
+import { initOverview, loadOverview } from './admin-overview.js';
+import { initAccounts, loadAccounts, render as renderAccounts } from './admin-accounts.js';
 import { isEmail, isSlug, normalizeEmail, slugify } from './sites.js';
 
 const $ = (id) => document.getElementById(id);
@@ -15,8 +17,46 @@ let sites = []; // [{ slug, name, adminEmails }]
 let settings = { homeSite: '', sites: [] };
 let editing = null;
 
+// Superadmin tabs: Dashboard, Sites, Accounts (the last tab is remembered in the address, #accounts).
+const STABS = ['overview', 'sites', 'accounts'];
+let isSuperView = false;
+let overviewStale = true;
+
+function showSuperTab(name, { focus = false } = {}) {
+  for (const t of STABS) {
+    const on = t === name;
+    $(`stab-${t}`).hidden = !on;
+    $(`stabbtn-${t}`).setAttribute('aria-selected', String(on));
+    $(`stabbtn-${t}`).tabIndex = on ? 0 : -1;
+  }
+  if (focus) $(`stabbtn-${name}`).focus();
+  history.replaceState(null, '', name === 'overview' ? location.pathname : `#${name}`);
+  if (name === 'overview' && overviewStale) {
+    overviewStale = false;
+    loadOverview(true);
+  }
+}
+
+// Sites were added, edited, or removed: refresh the lists that show them.
+function sitesChanged() {
+  render();
+  if (isSuperView) {
+    renderAccounts();
+    overviewStale = true;
+    if (!$('stab-overview').hidden) showSuperTab('overview');
+  }
+}
+
 export function initSites(opts) {
   ({ db, toast, friendlyError } = opts);
+  initOverview({ db, friendlyError, getSites: () => sites, getHomeSite: () => settings.homeSite });
+  initAccounts({ db, toast, friendlyError, getSites: () => sites, onSitesChanged: () => sitesChanged(), me: () => me });
+  for (const t of STABS) $(`stabbtn-${t}`).addEventListener('click', () => showSuperTab(t));
+  $('super-tabs').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const i = STABS.findIndex((t) => $(`stabbtn-${t}`).getAttribute('aria-selected') === 'true');
+    showSuperTab(STABS[(i + (e.key === 'ArrowRight' ? 1 : STABS.length - 1)) % STABS.length], { focus: true });
+  });
   const origin = `${location.host}/`;
   $('ns-origin').textContent = origin;
   $('home-origin').textContent = location.host;
@@ -63,14 +103,24 @@ export async function showSites({ user, isSuper, list, message = '' }) {
   $('sites-msg').hidden = !message;
   $('sites-msg').textContent = message;
   $('super-tools').hidden = !isSuper;
+  $('super-tabs').hidden = !isSuper;
+  isSuperView = isSuper;
   if (isSuper) {
     try {
       const snap = await getDoc(doc(db, 'platform', 'settings'));
       settings = { homeSite: '', sites: [], ...(snap.exists() ? snap.data() : {}) };
     } catch { /* keep the defaults */ }
     checkLegacy();
+    loadAccounts();
   }
   render(isSuper);
+  if (isSuper) {
+    const tab = location.hash.slice(1);
+    showSuperTab(STABS.includes(tab) ? tab : 'overview');
+  } else {
+    // A couple with several sites: just the list.
+    for (const t of STABS) $(`stab-${t}`).hidden = t !== 'sites';
+  }
 }
 
 function render(isSuper = !$('super-tools').hidden) {
@@ -142,7 +192,7 @@ async function createSite(e) {
 
     settings = next;
     sites.push({ slug, name, adminEmails });
-    render();
+    sitesChanged();
     $('newSiteForm').reset();
     toast(`Created ${location.host}/${slug}. Open its dashboard to fill in the details.`);
   } catch (ex) {
@@ -159,7 +209,7 @@ async function saveHome(e) {
     const next = settingsWrite({ homeSite });
     await setDoc(doc(db, 'platform', 'settings'), next);
     settings = next;
-    render();
+    sitesChanged();
     toast(homeSite ? `${location.host} now opens /${homeSite}` : `${location.host} now shows a plain page`);
   } catch (ex) {
     toast(friendlyError(ex));
@@ -186,7 +236,7 @@ async function saveSite(e) {
     $('sd-save').disabled = true;
     await updateDoc(doc(db, 'sites', editing.slug), { name, adminEmails });
     Object.assign(editing, { name, adminEmails });
-    render();
+    sitesChanged();
     $('siteDlg').close();
     toast(`Saved ${name}`);
   } catch (ex) {
@@ -225,7 +275,7 @@ async function deleteSite() {
     await batch.commit();
     settings = next;
     sites = sites.filter((s) => s.slug !== slug);
-    render();
+    sitesChanged();
     $('siteDlg').close();
     toast(`Deleted ${name}'s site`);
   } catch (ex) {
@@ -298,7 +348,7 @@ async function moveLegacy(e) {
       sites.push({ slug, name, adminEmails });
     }
     settings = next;
-    render();
+    sitesChanged();
 
     // Codes the rules would refuse can't have come from the dashboard; leave them behind.
     const invites = legacy.invites.docs.filter((d) => CODE_PATTERN.test(d.id));

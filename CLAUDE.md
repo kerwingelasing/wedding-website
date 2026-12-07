@@ -33,7 +33,7 @@ Each couple's data lives under `sites/{slug}`. `slug` is lowercase words joined 
 - `sites/{slug}/rsvps/{code}`: `{ attending: bool, seats: number, phone, message, submittedAt }`. Doc ID matches the invite code.
 - `sites/{slug}/config/site`: `{ deadline, theme }`: the RSVP deadline (rules enforce it) and the site look picked on the dashboard (`blush`, `golden`, or `garden`; see `src/looks.js`).
 - `sites/{slug}/config/content`: everything guests see (names, date, venues, story, program, entourage, attire, FAQ, contact). The couple edits it on the dashboard's Wedding details tab; `src/content.js` holds the defaults used until it's saved. Link previews (Messenger, Viber) can't run JavaScript, so `vite build` reads every site in `platform/settings.sites` and writes `dist/<slug>.html` (names, date, place) and draws `dist/og/<slug>.png` (1200x630, in the saved look's colors; `scripts/og-image.mjs`, Satori + resvg). Previews change only after a deploy (falls back to the defaults if Firestore is unreachable). The image URL is absolute: set `SITE_URL` when a custom domain is added.
-- Superadmin (Kerwin): signing in with the verified email in `isSuper()` (`firestore.rules`) and `SUPERADMIN_EMAILS` (`src/sites.js`); no console setup. A `superadmins/{uid}` doc (console only) also works for extra superadmins. Creates and deletes sites, sets `adminEmails`, picks the home site.
+- Superadmins: the owner (Kerwin) by the verified email in `ownerEmails()` (`firestore.rules`) and `SUPERADMIN_EMAILS` (`src/sites.js`); others added by email on the Accounts tab (`superadminEmails/{email}`, verified email required), or a `superadmins/{uid}` doc made in the console. Creates and deletes sites, sets `adminEmails`, picks the home site.
 - `platform/settings`: `{ homeSite, sites }`. Public. Where `/` goes, and the slugs the build makes link previews for. A site created after a deploy works right away with a generic preview until the next deploy.
 - The original single-couple layout (`invites`, `rsvps`, `config`, `admins` at the top level) is read-only for superadmins, so the dashboard's "Move the original site" can copy it into a site and then delete it.
 
@@ -56,7 +56,10 @@ Each couple's data lives under `sites/{slug}`. `slug` is lowercase words joined 
 ## Admin features
 
 - Login with Google or email and password (email accounts created manually in Firebase console)
-- Superadmin (`/admin`): add a site (couple, address, their emails), edit or delete a site, pick the home site, move the original single-couple data into a site
+- Superadmin (`/admin`), three tabs:
+  - Dashboard: totals across sites and one row per couple (wedding date, RSVP deadline, invitations, replies, seats), using count/sum aggregation queries (`src/admin-overview.js`)
+  - Sites: add a site (couple, address, their emails), edit or delete a site, pick the home site, move the original single-couple data into a site (`src/admin-sites.js`)
+  - Accounts: add or remove superadmins by email (`superadminEmails/{email}`), see couple accounts and their sites, add a couple to a site, optionally creating an email and password login (made on a second Firebase app so the superadmin stays signed in) (`src/admin-accounts.js`). Only emails given access are listed; listing every Auth user would need the Admin SDK on a server.
 - Stats: invites, responses, seats confirmed, declined, pending, attending without a table
 - Guest table with search, filter (attending/declined/pending), table assignment
 - Add, edit, and delete invites; bulk import from CSV (name, maxSeats)

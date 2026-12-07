@@ -58,6 +58,36 @@
   <p class="emu-note" data-emu hidden>Local test mode. You're using the emulator, not the live guest list.</p>
   <p class="notice" id="sites-msg" hidden></p>
 
+  <!-- Superadmin only: Dashboard, Sites, Accounts -->
+  <div class="tabs" role="tablist" aria-label="Superadmin sections" id="super-tabs" hidden>
+    <button type="button" role="tab" id="stabbtn-overview" aria-controls="stab-overview" aria-selected="true">Dashboard</button>
+    <button type="button" role="tab" id="stabbtn-sites" aria-controls="stab-sites" aria-selected="false" tabindex="-1">Sites</button>
+    <button type="button" role="tab" id="stabbtn-accounts" aria-controls="stab-accounts" aria-selected="false" tabindex="-1">Accounts</button>
+  </div>
+
+  <div id="stab-overview" role="tabpanel" aria-labelledby="stabbtn-overview" hidden>
+    <div class="stats">
+      <div class="stat"><b id="ov-sites">–</b><small>wedding sites</small></div>
+      <div class="stat"><b id="ov-upcoming">–</b><small>weddings coming up</small></div>
+      <div class="stat"><b id="ov-invites">–</b><small>invitations</small></div>
+      <div class="stat"><b id="ov-replies">–</b><small id="ov-replies-of">replies</small></div>
+      <div class="stat"><b id="ov-seats">–</b><small>seats confirmed</small></div>
+      <div class="stat"><b id="ov-accounts">–</b><small>couple accounts</small></div>
+    </div>
+    <div class="ov-head">
+      <h3>Weddings</h3>
+      <button class="linkbtn small" type="button" id="ov-refresh">Refresh</button>
+    </div>
+    <p class="muted small" id="ov-status" role="status"></p>
+    <div class="tablewrap">
+      <table class="guests overview">
+        <thead><tr><th>Couple</th><th>Wedding</th><th>RSVPs</th><th>Invitations</th><th>Replied</th><th>Seats</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody id="ov-rows"><tr><td colspan="7" class="muted">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="stab-sites" role="tabpanel" aria-labelledby="stabbtn-sites">
   <ul class="site-list" id="site-list"></ul>
   <p class="muted" id="sites-empty" hidden>No wedding sites yet.</p>
 
@@ -74,7 +104,7 @@
         <label>Couple's emails (they manage the site)
           <textarea id="ns-emails" rows="2" placeholder="juan@gmail.com, maria@gmail.com"></textarea>
         </label>
-        <p class="muted small" style="margin:0">They sign in at /admin with Google, or with an email and password you create for them in the Firebase console. One email per line or separated by commas.</p>
+        <p class="muted small" style="margin:0">They sign in at /admin with Google. To give someone an email and password login instead, use the Accounts tab. One email per line or separated by commas.</p>
         <p class="err" id="ns-err" role="alert"></p>
         <button class="btn small" type="submit" id="ns-save">Create site</button>
       </form>
@@ -102,6 +132,47 @@
       </form>
       <p class="muted small" id="lg-status" role="status" style="margin:8px 0 0"></p>
       <button class="linkbtn small danger" type="button" id="lg-delete" hidden>Delete the old copy</button>
+    </section>
+  </div>
+  </div>
+
+  <div id="stab-accounts" role="tabpanel" aria-labelledby="stabbtn-accounts" hidden>
+    <p class="muted small" style="max-width:none">Anyone can sign in at /admin, but only the emails listed here get in. Google accounts work right away; an email and password login has to confirm its email the first time.</p>
+
+    <section class="settings open-card">
+      <h3>Superadmins</h3>
+      <p class="muted small" style="margin:0 0 12px">They see and manage every wedding site, and this page.</p>
+      <ul class="acct-list" id="sa-list"></ul>
+      <form id="saForm" class="inline-form" novalidate>
+        <label>Add a superadmin
+          <input id="sa-email" type="email" maxlength="120" placeholder="name@gmail.com" autocapitalize="none" spellcheck="false">
+        </label>
+        <button class="btn small" type="submit" id="sa-save">Add</button>
+      </form>
+      <p class="err" id="sa-err" role="alert"></p>
+    </section>
+
+    <section class="settings open-card">
+      <h3>Couple accounts</h3>
+      <p class="muted small" style="margin:0 0 12px">Each one manages only the sites shown next to it.</p>
+      <ul class="acct-list" id="ca-list"></ul>
+      <form id="caForm" class="site-form" novalidate>
+        <h4>Add a couple account</h4>
+        <div class="row2">
+          <label>Email
+            <input id="ca-email" type="email" maxlength="120" placeholder="maria@gmail.com" autocapitalize="none" spellcheck="false">
+          </label>
+          <label>Site
+            <select id="ca-site"></select>
+          </label>
+        </div>
+        <label>Password (optional)
+          <input id="ca-pass" type="text" maxlength="64" autocomplete="new-password" spellcheck="false" placeholder="Leave blank if they'll use Google">
+        </label>
+        <p class="muted small" style="margin:0">With a password, this makes an email and password login for them. Share it privately; they confirm their email the first time they sign in.</p>
+        <p class="err" id="ca-err" role="alert"></p>
+        <button class="btn small" type="submit" id="ca-save">Add account</button>
+      </form>
     </section>
   </div>
 </main>

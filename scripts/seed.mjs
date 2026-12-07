@@ -52,6 +52,7 @@ const { rsvpDeadline, ...details } = content;
 const batch = db.batch();
 
 batch.set(db.doc(`superadmins/${superUser.uid}`), { email: SUPER.email });
+batch.set(db.doc('superadminEmails/helper@example.com'), { addedBy: SUPER.email, createdAt: FieldValue.serverTimestamp() });
 batch.set(db.doc('platform/settings'), { homeSite: 'paolo-and-bea', sites: ['paolo-and-bea', 'juan-and-maria'] });
 
 // Site 1: the sample couple, with guests
