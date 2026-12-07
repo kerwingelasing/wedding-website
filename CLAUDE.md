@@ -58,6 +58,7 @@ Each couple's data lives under `sites/{slug}`. `slug` is lowercase words joined 
 - Login with Google or email and password (email accounts created manually in Firebase console)
 - Superadmin (`/admin`), three tabs:
   - Dashboard: totals across sites and one row per couple (wedding date, RSVP deadline, invitations, replies, seats), using count/sum aggregation queries (`src/admin-overview.js`)
+  - Download backup (Dashboard tab): one JSON file with every site, guest, reply, and setting; timestamps as `{ "__time": ISO }` (`src/admin-backup.js`). There's no restore yet.
   - Sites: add a site (couple, address, their emails), edit or delete a site, pick the home site, move the original single-couple data into a site (`src/admin-sites.js`)
   - Accounts: add or remove superadmins by email (`superadminEmails/{email}`), see couple accounts and their sites, add a couple to a site, optionally creating an email and password login (made on a second Firebase app so the superadmin stays signed in) (`src/admin-accounts.js`). Only emails given access are listed; listing every Auth user would need the Admin SDK on a server.
 - Stats: invites, responses, seats confirmed, declined, pending, attending without a table
@@ -85,5 +86,6 @@ Prenup photo gallery, email/SMS notification on new RSVP, QR check-in at recepti
 - Use the Firebase emulator suite for local development
 - Small, reviewable commits
 - Before deploying, confirm security rules tests pass and the site works on a phone
+- `firebase.json` sends a Content-Security-Policy (scripts only from this site and apis.google.com, no inline scripts; Firebase and Google Fonts allowed), `X-Frame-Options: DENY`, and a Permissions-Policy. Scripts that must run before first paint live in `public/boot-site.js` and `public/boot-admin.js`. Adding a new outside service (analytics, maps embed, etc.) means adding its domain to the CSP.
 - Deploys are blocked until everything is committed and pushed to GitHub (`scripts/check-pushed.mjs`, run as a predeploy hook in `firebase.json`). Push first, then `npm run deploy`.
 - Live: project `wedding-site-2027`, guest site https://wedding-rsvp-site.web.app (Hosting site `wedding-rsvp-site`). Admins sign in with Google or email/password. A couple is added on the superadmin's /admin page (their email on the site); Kerwin is superadmin by signing in with his Google account; another superadmin needs a `superadmins/{uid}` doc in the console or an email added to both lists. Local logins and sample sites: `npm run emulators`, then `npm run seed`.

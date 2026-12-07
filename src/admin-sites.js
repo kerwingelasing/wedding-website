@@ -49,7 +49,7 @@ function sitesChanged() {
 
 export function initSites(opts) {
   ({ db, toast, friendlyError } = opts);
-  initOverview({ db, friendlyError, getSites: () => sites, getHomeSite: () => settings.homeSite });
+  initOverview({ db, toast, friendlyError, getSites: () => sites, getHomeSite: () => settings.homeSite });
   initAccounts({ db, toast, friendlyError, getSites: () => sites, onSitesChanged: () => sitesChanged(), me: () => me });
   for (const t of STABS) $(`stabbtn-${t}`).addEventListener('click', () => showSuperTab(t));
   $('super-tabs').addEventListener('keydown', (e) => {

@@ -161,3 +161,4 @@ table.overview .bar i{display:block;height:100%;background:var(--ink);border-rad
 .chip button:hover{color:var(--ink);background:var(--line)}
 .tag-owner{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
 .site-form h4{margin:0;font-size:15px}
+.ov-acts{display:flex;align-items:center;gap:12px}

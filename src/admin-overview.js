@@ -5,15 +5,31 @@ import {
 } from 'firebase/firestore';
 import { mergeContent } from './content.js';
 import { escapeHtml as esc } from './codes.js';
+import { downloadBackup } from './admin-backup.js';
 
 const $ = (id) => document.getElementById(id);
 const DAY = 864e5;
-let ctx; // { db, friendlyError, getSites, getHomeSite }
+let ctx; // { db, toast, friendlyError, getSites, getHomeSite }
 let loading = null;
 
 export function initOverview(opts) {
   ctx = opts;
   $('ov-refresh').addEventListener('click', () => loadOverview(true));
+  $('ov-backup').addEventListener('click', backup);
+}
+
+async function backup() {
+  const btn = $('ov-backup');
+  btn.disabled = true;
+  try {
+    const n = await downloadBackup({ db: ctx.db, getSites: ctx.getSites, setStatus: (t) => ($('ov-status').textContent = t) });
+    $('ov-status').textContent = '';
+    ctx.toast(`Backup downloaded: ${n.sites} ${n.sites === 1 ? 'site' : 'sites'}, ${n.guests} invitations, ${n.replies} replies.`);
+  } catch (ex) {
+    $('ov-status').textContent = `Backup failed: ${ctx.friendlyError(ex)}`;
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 const shortDate = (d) => d.toLocaleDateString('en-PH', { timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric' });

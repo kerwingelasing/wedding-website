@@ -14,14 +14,7 @@
 <link rel="stylesheet" href="/src/styles.css">
 <link rel="stylesheet" href="/src/looks.css">
 <link rel="stylesheet" href="/src/admin.css">
-<script>
-  // Apply the site look this browser last saw for this site (/admin/<slug>) before first paint;
-  // admin.js confirms it from Firestore.
-  // /admin alone (the superadmin's site list) uses plain neutral colors instead.
-  try { var site = (location.pathname.split('/').filter(Boolean)[1] || '').toLowerCase();
-    if (!site) document.documentElement.dataset.admin = 'plain';
-    var look = site && localStorage.getItem('site-look:' + site); if (/^(blush|golden|garden)$/.test(look)) document.documentElement.dataset.look = look; } catch (e) {}
-</script>
+<script src="/boot-admin.js"></script>
 </head>
 <body>
 
@@ -76,9 +69,13 @@
     </div>
     <div class="ov-head">
       <h3>Weddings</h3>
-      <button class="linkbtn small" type="button" id="ov-refresh">Refresh</button>
+      <span class="ov-acts">
+        <button class="linkbtn small" type="button" id="ov-refresh">Refresh</button>
+        <button class="btn ghost small" type="button" id="ov-backup">Download backup</button>
+      </span>
     </div>
     <p class="muted small" id="ov-status" role="status"></p>
+    <p class="muted small" style="max-width:none">The backup is one file with every site, guest, reply, and setting. The free Firebase plan has no undo, so download one regularly, especially close to a wedding, and keep it somewhere safe: it has guests' phone numbers.</p>
     <div class="tablewrap">
       <table class="guests overview">
         <thead><tr><th>Couple</th><th>Wedding</th><th>RSVPs</th><th>Invitations</th><th>Replied</th><th>Seats</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
