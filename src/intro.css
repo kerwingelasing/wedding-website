@@ -55,8 +55,8 @@ html.intro-on body{overflow:hidden}
 /* Satin bow: a recolored photo per site look (see intro.js), with a soft shadow so it lifts off
    the doors. It's cut into three pieces from the same image: the knot, and the left and right halves
    (each a loop and its tail; the split runs down the empty gap between the tails). It sways from the
-   knot while waiting. On tap the knot squeezes and comes undone, the halves pull apart and swing out
-   and down like a ribbon being untied, then drift off as the doors open. */
+   knot while waiting. On tap the knot loosens and the halves are pulled out sideways to the door
+   edges, fading; after a short pause the doors open. */
 .ribbon{position:absolute;left:0;right:0;top:50%;height:0;padding:0;border:0;background:none;cursor:pointer;color:inherit}
 .ribbon:focus-visible{outline:none}
 .ribbon:focus-visible .bow{outline:2px solid var(--gold);outline-offset:6px;border-radius:12px}
@@ -76,18 +76,22 @@ html.intro-on body{overflow:hidden}
 /* Once untied, feather each half's inner edge so the ends read as soft gathered ribbon, not a cut */
 .intro.untie .bow-part.l{-webkit-mask-image:linear-gradient(to right,#000 37%,transparent 50%);mask-image:linear-gradient(to right,#000 37%,transparent 50%)}
 .intro.untie .bow-part.r{-webkit-mask-image:linear-gradient(to left,#000 37%,transparent 50%);mask-image:linear-gradient(to left,#000 37%,transparent 50%)}
-.intro.untie .bow-part.k{animation:knot-undo .6s cubic-bezier(.5,0,.6,1) forwards}
-.intro.untie .bow-part.l{animation:half-open-l 1.25s cubic-bezier(.45,0,.35,1) .12s forwards}
-.intro.untie .bow-part.r{animation:half-open-r 1.25s cubic-bezier(.45,0,.35,1) .12s forwards}
-@keyframes knot-undo{35%{scale:1.14 .88}100%{scale:.45 .7;translate:0 6%;opacity:0}}
-@keyframes half-open-l{
-  20%{translate:-2% 0;rotate:-3deg}
-  55%{translate:-16% 5%;rotate:-12deg;opacity:1}
-  100%{translate:-38% 18%;rotate:-24deg;opacity:0;filter:blur(2px)}}
-@keyframes half-open-r{
-  20%{translate:2% 0;rotate:3deg}
-  55%{translate:16% 5%;rotate:12deg;opacity:1}
-  100%{translate:38% 18%;rotate:24deg;opacity:0;filter:blur(2px)}}
+/* As in the reference: the knot loosens, then the bow splits down the middle and each half is
+   pulled straight out sideways toward its door's outer edge, dropping a little, fading as it goes. */
+.intro.untie .bow-part.k{animation:knot-undo .4s cubic-bezier(.5,0,.6,1) forwards}
+.intro.untie .bow-part.l{animation:half-slide-l .95s cubic-bezier(.4,0,.3,1) .12s forwards}
+.intro.untie .bow-part.r{animation:half-slide-r .95s cubic-bezier(.4,0,.3,1) .12s forwards}
+@keyframes knot-undo{40%{scale:1.1 .9;opacity:.9}100%{scale:.6 .75;opacity:0}}
+@keyframes half-slide-l{
+  15%{translate:-3% 0;opacity:.95}
+  45%{translate:-16% 4%;rotate:-2deg;opacity:.85}
+  75%{translate:-46% 10%;rotate:-4deg;opacity:.5}
+  100%{translate:-72% 14%;rotate:-5deg;opacity:0}}
+@keyframes half-slide-r{
+  15%{translate:3% 0;opacity:.95}
+  45%{translate:16% 4%;rotate:2deg;opacity:.85}
+  75%{translate:46% 10%;rotate:4deg;opacity:.5}
+  100%{translate:72% 14%;rotate:5deg;opacity:0}}
 .intro.untie .intro-hint{opacity:0;animation:none}
 .intro.open .door.left{transform:rotateY(-108deg)}
 .intro.open .door.right{transform:rotateY(108deg)}
