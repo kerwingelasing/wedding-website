@@ -1,6 +1,6 @@
 # Wedding Website System
 
-Freelance project for a client: a wedding website for one couple, with a guest-facing site and a private admin dashboard. Built by Kerwin (developer). Target: Filipino wedding (Catholic Mass + reception), guests mostly on phones.
+Freelance project, started for one couple and now hosting many: each couple gets a wedding website at its own address, with a guest-facing site and a private admin dashboard. Built by Kerwin (developer). Target: Filipino wedding (Catholic Mass + reception), guests mostly on phones.
 
 ## Starting point
 
@@ -20,34 +20,43 @@ Keep secrets out of the repo. Firebase web config can live in `src/firebase.js`;
 
 ## Pages
 
-1. `/` guest site: hero with countdown, our story, ceremony and reception details with Google Maps links, program, entourage (principal sponsors, secondary sponsors: candle/veil/cord, wedding party), attire with motif swatches, gifts note, RSVP, FAQ
-2. `/admin` dashboard: login screen, then stats, guest table, search and filter, table assignment, Excel export, invite management
+1. `/<slug>` guest site (e.g. `/paolo-and-bea`): hero with countdown, our story, ceremony and reception details with Google Maps links, program, entourage (principal sponsors, secondary sponsors: candle/veil/cord, wedding party), attire with motif swatches, gifts note, RSVP, FAQ
+2. `/admin/<slug>` dashboard: login screen, then stats, guest table, search and filter, table assignment, Excel export, invite management. `/admin` alone lists the sites you can manage (a couple with one site goes straight to it).
+3. `/` sends visitors (and old `/?code=` links) to the home site the superadmin picked; with none, a plain page. Unknown addresses show "We couldn't find this wedding".
 
 ## Data model (Firestore)
 
-- `invites/{code}`: `{ name, maxSeats, table, createdAt }`. One doc per invitation/household. `code` is a random 6 to 8 character string (avoid ambiguous characters like 0/O, 1/l).
-- `rsvps/{code}`: `{ attending: bool, seats: number, phone, message, submittedAt }`. Doc ID matches the invite code.
-- `admins/{uid}`: presence of doc marks an admin.
-- `config/site`: `{ deadline, theme }`: the RSVP deadline (rules enforce it) and the site look picked on the dashboard (`blush`, `golden`, or `garden`; see `src/looks.js`).
-- `config/content`: everything guests see (names, date, venues, story, program, entourage, attire, FAQ, contact). The couple edits it on the dashboard's Wedding details tab; `src/content.js` holds the defaults used until it's saved. Link previews (Messenger, Viber) can't run JavaScript, so `vite build` reads the live `config/content` and writes the names, date, and place into the HTML, and draws `/og-image.png` (1200x630, in the saved look's colors; `scripts/og-image.mjs`, Satori + resvg). Previews change only after a deploy (falls back to the defaults if Firestore is unreachable). The image URL is absolute: set `SITE_URL` when a custom domain is added.
+Each couple's data lives under `sites/{slug}`. `slug` is lowercase words joined by hyphens, 3 to 40 characters, not a reserved word (`src/sites.js`, `validSlug()` in the rules).
+
+- `sites/{slug}`: `{ name, adminEmails, createdAt }`. Private. `adminEmails` (lowercase) are the couple's accounts; they must sign in with a verified email (Google is; email/password accounts get a verification link on first sign-in).
+- `sites/{slug}/invites/{code}`: `{ name, maxSeats, table, createdAt }`. One doc per invitation/household. `code` is a random 6 to 8 character string (avoid ambiguous characters like 0/O, 1/l).
+- `sites/{slug}/rsvps/{code}`: `{ attending: bool, seats: number, phone, message, submittedAt }`. Doc ID matches the invite code.
+- `sites/{slug}/config/site`: `{ deadline, theme }`: the RSVP deadline (rules enforce it) and the site look picked on the dashboard (`blush`, `golden`, or `garden`; see `src/looks.js`).
+- `sites/{slug}/config/content`: everything guests see (names, date, venues, story, program, entourage, attire, FAQ, contact). The couple edits it on the dashboard's Wedding details tab; `src/content.js` holds the defaults used until it's saved. Link previews (Messenger, Viber) can't run JavaScript, so `vite build` reads every site in `platform/settings.sites` and writes `dist/<slug>.html` (names, date, place) and draws `dist/og/<slug>.png` (1200x630, in the saved look's colors; `scripts/og-image.mjs`, Satori + resvg). Previews change only after a deploy (falls back to the defaults if Firestore is unreachable). The image URL is absolute: set `SITE_URL` when a custom domain is added.
+- `superadmins/{uid}`: presence marks a superadmin (Kerwin). Added in the Firebase console only. Creates and deletes sites, sets `adminEmails`, picks the home site.
+- `platform/settings`: `{ homeSite, sites }`. Public. Where `/` goes, and the slugs the build makes link previews for. A site created after a deploy works right away with a generic preview until the next deploy.
+- The original single-couple layout (`invites`, `rsvps`, `config`, `admins` at the top level) is read-only for superadmins, so the dashboard's "Move the original site" can copy it into a site and then delete it.
 
 ## RSVP flow
 
-- Each guest receives a personal link `/?code=XXXXXX` (or enters the code manually).
-- Site fetches `invites/{code}` and greets the guest by name; seat dropdown is limited to `maxSeats`.
+- Each guest receives a personal link `/<slug>?code=XXXXXX` (or enters the code manually). The code is remembered per site.
+- Site fetches `sites/{slug}/invites/{code}` and greets the guest by name; seat dropdown is limited to `maxSeats`.
 - Guest submits or updates their RSVP until the deadline.
 - Invalid code shows a friendly error with the couple's contact.
 
 ## Security rules (must have)
 
-- `invites`: public `get` only (no `list`); write admin only.
-- `rsvps`: create/update only if `invites/{code}` exists, `seats <= maxSeats`, fields are valid types and lengths; no public read or list; admins can read all.
-- `admins`, `config`: write admin only; `config` public read.
-- Write rules tests with the Firebase emulator before deploying.
+- A site admin is a superadmin, or a signed-in user with a verified email listed in `sites/{slug}.adminEmails`. A couple can never reach another couple's data.
+- `invites`: public `get` only (no `list`); write site admin only.
+- `rsvps`: create/update only if the site's `invites/{code}` exists, `seats <= maxSeats`, fields are valid types and lengths; guests only before the deadline with `submittedAt` = server time; no public read or list; site admins can read all.
+- `config`: public read; write site admin only (`site` and `content` docs only).
+- `sites/{slug}`: get by its admins; list only filtered to your own email (or all, for superadmins); write superadmin only.
+- Write rules tests with the Firebase emulator before deploying (`tests/firestore.rules.test.js`).
 
 ## Admin features
 
-- Login with email and password (accounts created manually in Firebase console)
+- Login with Google or email and password (email accounts created manually in Firebase console)
+- Superadmin (`/admin`): add a site (couple, address, their emails), edit or delete a site, pick the home site, move the original single-couple data into a site
 - Stats: invites, responses, seats confirmed, declined, pending, attending without a table
 - Guest table with search, filter (attending/declined/pending), table assignment
 - Add, edit, and delete invites; bulk import from CSV (name, maxSeats)
@@ -74,4 +83,4 @@ Prenup photo gallery, email/SMS notification on new RSVP, QR check-in at recepti
 - Small, reviewable commits
 - Before deploying, confirm security rules tests pass and the site works on a phone
 - Deploys are blocked until everything is committed and pushed to GitHub (`scripts/check-pushed.mjs`, run as a predeploy hook in `firebase.json`). Push first, then `npm run deploy`.
-- Live: project `wedding-site-2027`, guest site https://wedding-rsvp-site.web.app (Hosting site `wedding-rsvp-site`). Admins sign in with Google or email/password; add an admin by creating `admins/{uid}`.
+- Live: project `wedding-site-2027`, guest site https://wedding-rsvp-site.web.app (Hosting site `wedding-rsvp-site`). Admins sign in with Google or email/password. A couple is added on the superadmin's /admin page (their email on the site); a superadmin by creating `superadmins/{uid}` in the console. Local logins and sample sites: `npm run emulators`, then `npm run seed`.
