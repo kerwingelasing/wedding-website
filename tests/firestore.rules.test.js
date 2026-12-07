@@ -188,6 +188,10 @@ describe('superadmin', () => {
   test('user can check their own superadmin doc', () => assertSucceeds(getDoc(doc(stranger(), 'superadmins', 'stranger'))));
   test("user cannot read someone else's superadmin doc", () => assertFails(getDoc(doc(stranger(), 'superadmins', 'kerwin'))));
   test('nobody can make themselves a superadmin', () => assertFails(setDoc(doc(superadmin(), 'superadmins', 'stranger'), {})));
+  test("the owner's Google account is a superadmin without any setup", () =>
+    assertSucceeds(getDocs(collection(env.authenticatedContext('owner', { email: 'kerwingelasing@gmail.com', email_verified: true }).firestore(), 'sites'))));
+  test("the owner's email is not trusted unverified", () =>
+    assertFails(getDocs(collection(env.authenticatedContext('fake-owner', { email: 'kerwingelasing@gmail.com', email_verified: false }).firestore(), 'sites'))));
 });
 
 describe('original single-couple data', () => {

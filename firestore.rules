@@ -5,7 +5,7 @@ rules_version = '2';
 //   sites/{slug}/invites/{code}     public get by code
 //   sites/{slug}/rsvps/{code}       guests write, site admins read
 //   sites/{slug}/config/{site|content}  public read
-// superadmins/{uid}  (added in the Firebase console) can create sites and pick their admins.
+// Superadmins (the owner's email, see isSuper) can create sites and pick their admins.
 // platform/settings  public: { homeSite, sites }  (where the bare address goes; slugs for link previews)
 
 service cloud.firestore {
@@ -15,8 +15,13 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Superadmins: the owner's Google account below (no console setup needed), plus anyone with a
+    // superadmins/{uid} doc. Keep the list in step with SUPERADMIN_EMAILS in src/sites.js.
     function isSuper() {
-      return signedIn() && exists(/databases/$(database)/documents/superadmins/$(request.auth.uid));
+      return signedIn()
+        && ((request.auth.token.email_verified == true
+             && request.auth.token.email.lower() in ['kerwingelasing@gmail.com'])
+            || exists(/databases/$(database)/documents/superadmins/$(request.auth.uid)));
     }
 
     // Site admins are named by email, so the superadmin can add a couple before they ever sign in.

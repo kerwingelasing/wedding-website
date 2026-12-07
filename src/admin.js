@@ -14,7 +14,7 @@ import { exportXlsx, replyLabel } from './export.js';
 import { DEFAULT_LOOK, LOOKS, applyLook, isLook } from './looks.js';
 import { hasUnsavedDetails, initDetails, startDetails, stopDetails } from './details-editor.js';
 import { initSites, showSites } from './admin-sites.js';
-import { normalizeEmail, siteKey, slugFromPath } from './sites.js';
+import { SUPERADMIN_EMAILS, normalizeEmail, siteKey, slugFromPath } from './sites.js';
 
 const $ = (id) => document.getElementById(id);
 const auth = getAuth(app);
@@ -150,10 +150,12 @@ onAuthStateChanged(auth, async (user) => {
   if (!user) return show('login');
   show('boot');
 
-  let isSuper = false;
-  try {
-    isSuper = (await getDoc(doc(db, 'superadmins', user.uid))).exists();
-  } catch { /* treated as not a superadmin */ }
+  let isSuper = user.emailVerified && SUPERADMIN_EMAILS.includes(normalizeEmail(user.email));
+  if (!isSuper) {
+    try {
+      isSuper = (await getDoc(doc(db, 'superadmins', user.uid))).exists();
+    } catch { /* treated as not a superadmin */ }
+  }
 
   // Couples are recognized by email, so it has to be one they've proven they own.
   if (!isSuper && !user.emailVerified) {

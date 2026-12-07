@@ -38,3 +38,7 @@ export const siteKey = (slug, name) => `${name}:${slug}`;
 
 export const normalizeEmail = (e) => String(e || '').trim().toLowerCase();
 export const isEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
+// The owner's account(s): superadmin as soon as they sign in with this verified email.
+// Keep in step with isSuper() in firestore.rules (the rules are what actually grant access).
+export const SUPERADMIN_EMAILS = ['kerwingelasing@gmail.com'];
