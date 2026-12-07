@@ -5,7 +5,7 @@ rules_version = '2';
 //   sites/{slug}/invites/{code}     public get by code
 //   sites/{slug}/rsvps/{code}       guests write, site admins read
 //   sites/{slug}/config/{site|content}  public read
-// Superadmins (the owner's email, see isSuper) can create sites and pick their admins.
+// Superadmins (see isSuper) can create sites, pick their admins, and add other superadmins.
 // platform/settings  public: { homeSite, sites }  (where the bare address goes; slugs for link previews)
 
 service cloud.firestore {
@@ -15,12 +15,18 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Superadmins: the owner's Google account below (no console setup needed), plus anyone with a
-    // superadmins/{uid} doc. Keep the list in step with SUPERADMIN_EMAILS in src/sites.js.
+    // Superadmins: the owner's Google account below (no console setup needed), anyone a superadmin
+    // added by email on the dashboard (superadminEmails/{email}), and any superadmins/{uid} doc made
+    // in the console. Keep the owner list in step with SUPERADMIN_EMAILS in src/sites.js.
+    function ownerEmails() {
+      return ['kerwingelasing@gmail.com'];
+    }
+
     function isSuper() {
       return signedIn()
         && ((request.auth.token.email_verified == true
-             && request.auth.token.email.lower() in ['kerwingelasing@gmail.com'])
+             && (request.auth.token.email.lower() in ownerEmails()
+                 || exists(/databases/$(database)/documents/superadminEmails/$(request.auth.token.email.lower()))))
             || exists(/databases/$(database)/documents/superadmins/$(request.auth.uid)));
     }
 
@@ -132,8 +138,22 @@ service cloud.firestore {
     }
 
     match /superadmins/{uid} {
-      // A signed-in user may check whether they are a superadmin. Added in the console only.
+      // A signed-in user may check whether they are a superadmin. Added in the console only;
+      // superadmins can see and remove them on the dashboard.
       allow get: if signedIn() && request.auth.uid == uid;
+      allow read, delete: if isSuper();
+    }
+
+    // Superadmins added by email on the dashboard's Accounts tab. Doc ID is the lowercase email.
+    match /superadminEmails/{email} {
+      allow get: if verifiedEmail() && myEmail() == email;
+      allow read, delete: if isSuper();
+      allow create: if isSuper()
+        && email.matches('^[^\\s@A-Z]+@[^\\s@A-Z]+[.][^\\s@A-Z]+$') && email.size() <= 120
+        && !(email in ownerEmails())
+        && request.resource.data.keys().hasOnly(['addedBy', 'createdAt'])
+        && request.resource.data.addedBy == myEmail()
+        && request.resource.data.createdAt == request.time;
     }
 
     match /platform/settings {

@@ -194,6 +194,35 @@ describe('superadmin', () => {
     assertFails(getDocs(collection(env.authenticatedContext('fake-owner', { email: 'kerwingelasing@gmail.com', email_verified: false }).firestore(), 'sites'))));
 });
 
+describe('superadmins added by email (Accounts tab)', () => {
+  const owner = () => env.authenticatedContext('owner', { email: 'kerwingelasing@gmail.com', email_verified: true }).firestore();
+  const ana = (verified = true) => env.authenticatedContext('ana', { email: 'ana@example.com', email_verified: verified }).firestore();
+  const add = (db, email, over = {}) => setDoc(doc(db, 'superadminEmails', email), { addedBy: 'kerwingelasing@gmail.com', createdAt: serverTimestamp(), ...over });
+
+  test('the owner can add a superadmin by email', () => assertSucceeds(add(owner(), 'ana@example.com')));
+  test('an added email becomes a superadmin', async () => {
+    await assertSucceeds(add(owner(), 'ana@example.com'));
+    await assertSucceeds(getDocs(collection(ana(), 'sites')));
+  });
+  test('an added email is not trusted unverified', async () => {
+    await assertSucceeds(add(owner(), 'ana@example.com'));
+    await assertFails(getDocs(collection(ana(false), 'sites')));
+  });
+  test('a person can check their own superadmin email doc', () => assertSucceeds(getDoc(doc(ana(), 'superadminEmails', 'ana@example.com'))));
+  test("a person cannot read someone else's", () => assertFails(getDoc(doc(ana(), 'superadminEmails', 'bea@example.com'))));
+  test('a couple cannot add a superadmin', () => assertFails(add(admin(), 'bea@example.com', { addedBy: 'bea@example.com' })));
+  test('cannot add an email with capitals', () => assertFails(add(owner(), 'Ana@example.com')));
+  test('cannot add something that is not an email', () => assertFails(add(owner(), 'not-an-email')));
+  test("cannot record someone else as the one who added it", () => assertFails(add(owner(), 'ana@example.com', { addedBy: 'x@example.com' })));
+  test('superadmins can list and remove them', async () => {
+    await assertSucceeds(add(owner(), 'ana@example.com'));
+    await assertSucceeds(getDocs(collection(owner(), 'superadminEmails')));
+    await assertSucceeds(deleteDoc(doc(owner(), 'superadminEmails', 'ana@example.com')));
+  });
+  test('superadmins can list console-made superadmins', () => assertSucceeds(getDocs(collection(owner(), 'superadmins'))));
+  test('a couple cannot list superadmins', () => assertFails(getDocs(collection(admin(), 'superadminEmails'))));
+});
+
 describe('original single-couple data', () => {
   test('superadmin can read it to move it', () => assertSucceeds(getDocs(collection(superadmin(), 'invites'))));
   test('superadmin can read the old admin list', () => assertSucceeds(getDocs(collection(superadmin(), 'admins'))));
