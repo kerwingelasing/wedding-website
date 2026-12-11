@@ -84,9 +84,9 @@ const CLUSTERS = {
   v: [
     ['leaf', 20, 92, -74, 0.57], ['leaf', 92, 150, 70, 0.53], ['leaf', 16, 236, -66, 0.57], ['leaf', 94, 304, 64, 0.53],
     ['leaf', 18, 388, -70, 0.57], ['leaf', 92, 456, 66, 0.53], ['leaf', 20, 540, -60, 0.6],
-    ['hibiscus', 52, 44, 0.51, 'pink'], ['lily', 60, 116, 0.51, 'blush'], ['hibiscus', 50, 190, 0.54, 'peach'],
-    ['hibiscus', 62, 262, 0.46, 'pink'], ['lily', 50, 336, 0.54, 'gold'], ['hibiscus', 60, 410, 0.51, 'pink'],
-    ['lily', 50, 484, 0.49, 'blush'], ['hibiscus', 58, 560, 0.54, 'peach'],
+    ['hibiscus', 52, 44, 0.62, 'pink'], ['lily', 60, 116, 0.62, 'blush'], ['hibiscus', 50, 190, 0.66, 'peach'],
+    ['hibiscus', 62, 262, 0.56, 'pink'], ['lily', 50, 336, 0.66, 'gold'], ['hibiscus', 60, 410, 0.62, 'pink'],
+    ['lily', 50, 484, 0.6, 'blush'], ['hibiscus', 58, 560, 0.66, 'peach'],
   ],
 };
 
