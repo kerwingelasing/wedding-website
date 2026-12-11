@@ -120,7 +120,7 @@ service cloud.firestore {
       let keys = ['couple', 'invitationLine', 'ceremonyStart', 'place', 'signoff', 'contact', 'story',
         'venues', 'program', 'principalSponsors', 'secondarySponsors', 'weddingParty',
         'attire', 'attireNote', 'swatches', 'gifts', 'faq', 'updatedAt'];
-      // attirePhotos (reference photos in Storage, src/attire-photos.js) came later, so it's optional.
+      // attirePhotos ([{ id, caption }], pictures in photos/{id}; src/attire-photos.js) came later, so it's optional.
       return d.keys().hasAll(keys) && d.keys().hasOnly(keys.concat(['attirePhotos']))
         && (!('attirePhotos' in d) || listOf(d.attirePhotos, 6))
         && d.couple is map
@@ -190,6 +190,20 @@ service cloud.firestore {
           && ((isSiteAdmin(s) && request.resource.data.submittedAt <= request.time)
               || (beforeDeadline(s) && request.resource.data.submittedAt == request.time));
         allow delete: if isSiteAdmin(s);
+      }
+
+      // Attire reference photos: a small JPEG as a data URL, one per doc (src/attire-photos.js).
+      // Anyone may fetch one by id; only the site's admins can list, add, or delete them.
+      match /photos/{id} {
+        allow get: if true;
+        allow list, delete: if isSiteAdmin(s);
+        allow create: if isSiteAdmin(s) && exists(/databases/$(database)/documents/sites/$(s))
+          && id.matches('^[A-Za-z0-9]{8,40}$')
+          && request.resource.data.keys().hasOnly(['data', 'createdAt'])
+          && request.resource.data.data is string
+          && request.resource.data.data.size() <= 700000
+          && request.resource.data.data.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')
+          && request.resource.data.createdAt == request.time;
       }
 
       match /config/{docId} {

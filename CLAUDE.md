@@ -14,7 +14,7 @@ Freelance project, started for one couple and now hosting many: each couple gets
 - Cloud Firestore for invites and RSVPs
 - Firebase Hosting for deployment (custom domain added later)
 - SheetJS (`xlsx`) for Excel export in the browser
-- Firebase Storage for attire reference photos (approved; needs the Blaze plan). Rules in `storage.rules`, which read site admins from Firestore. Keep everything else within free-tier usage.
+- Stay on the free Spark plan. No Cloud Storage (it needs the Blaze plan, not set up yet): attire photos are small JPEGs saved in Firestore.
 
 Keep secrets out of the repo. Firebase web config can live in `src/firebase.js`; anything else goes in `.env` (gitignored).
 
@@ -31,8 +31,9 @@ Each couple's data lives under `sites/{slug}`. `slug` is lowercase words joined 
 - `sites/{slug}`: `{ name, adminEmails, createdAt }`. Private. `adminEmails` (lowercase) are the couple's accounts; they must sign in with a verified email (Google is; email/password accounts get a verification link on first sign-in).
 - `sites/{slug}/invites/{code}`: `{ name, maxSeats, table, createdAt }`. One doc per invitation/household. `code` is a random 6 to 8 character string (avoid ambiguous characters like 0/O, 1/l).
 - `sites/{slug}/rsvps/{code}`: `{ attending: bool, seats: number, phone, message, submittedAt }`. Doc ID matches the invite code.
+- `sites/{slug}/photos/{id}`: `{ data, createdAt }`. One attire reference photo, shrunk in the browser to at most 900px and saved as a `data:image/jpeg;base64,` string (under Firestore's 1 MB doc limit). Listed by id in `config/content.attirePhotos`.
 - `sites/{slug}/config/site`: `{ deadline, theme }`: the RSVP deadline (rules enforce it) and the site look picked on the dashboard (`blush`, `golden`, `garden`, or `disco`; see `src/looks.js`).
-- `sites/{slug}/config/content`: everything guests see (names, date, venues, story, program, entourage, attire, FAQ, contact), plus optional `attirePhotos` (up to 6 `{ url, path, caption }`; files in Storage at `sites/{slug}/attire/`, shrunk to 1600px JPEG in the browser, `src/attire-photos.js`). The couple edits it on the dashboard's Wedding details tab; `src/content.js` holds the defaults used until it's saved. Link previews (Messenger, Viber) can't run JavaScript, so `vite build` reads every site in `platform/settings.sites` and writes `dist/<slug>.html` (names, date, place) and draws `dist/og/<slug>.png` (1200x630, in the saved look's colors; `scripts/og-image.mjs`, Satori + resvg). Previews change only after a deploy (falls back to the defaults if Firestore is unreachable). The image URL is absolute: set `SITE_URL` when a custom domain is added.
+- `sites/{slug}/config/content`: everything guests see (names, date, venues, story, program, entourage, attire, FAQ, contact), plus optional `attirePhotos` (up to 6 `{ id, caption }`, `src/attire-photos.js`). The couple edits it on the dashboard's Wedding details tab; `src/content.js` holds the defaults used until it's saved. Link previews (Messenger, Viber) can't run JavaScript, so `vite build` reads every site in `platform/settings.sites` and writes `dist/<slug>.html` (names, date, place) and draws `dist/og/<slug>.png` (1200x630, in the saved look's colors; `scripts/og-image.mjs`, Satori + resvg). Previews change only after a deploy (falls back to the defaults if Firestore is unreachable). The image URL is absolute: set `SITE_URL` when a custom domain is added.
 - Superadmins: the owner (Kerwin) by the verified email in `ownerEmails()` (`firestore.rules`) and `SUPERADMIN_EMAILS` (`src/sites.js`); others added by email on the Accounts tab (`superadminEmails/{email}`, verified email required), or a `superadmins/{uid}` doc made in the console. Creates and deletes sites, sets `adminEmails`, picks the home site.
 - `platform/settings`: `{ homeSite, sites }`. Public. Where `/` goes, and the slugs the build makes link previews for. A site created after a deploy works right away with a generic preview until the next deploy.
 - The original single-couple layout (`invites`, `rsvps`, `config`, `admins` at the top level) is read-only for superadmins, so the dashboard's "Move the original site" can copy it into a site and then delete it.
@@ -51,15 +52,15 @@ Each couple's data lives under `sites/{slug}`. `slug` is lowercase words joined 
 - `rsvps`: create/update only if the site's `invites/{code}` exists, `seats <= maxSeats`, fields are valid types and lengths; guests only before the deadline with `submittedAt` = server time; no public read or list; site admins can read all.
 - `config`: public read; write site admin only (`site` and `content` docs only).
 - `sites/{slug}`: get by its admins; list only filtered to your own email (or all, for superadmins); write superadmin only.
-- Storage `sites/{slug}/attire/{file}`: public get; list, create (new files only, images up to 5 MB, into an existing site) and delete by site admins.
-- Write rules tests with the Firebase emulator before deploying (`tests/firestore.rules.test.js`, `tests/storage.rules.test.js`).
+- `photos`: public `get` (no `list`); create (JPEG data URL up to 700k characters, server time, into an existing site) and delete by site admins; never updated.
+- Write rules tests with the Firebase emulator before deploying (`tests/firestore.rules.test.js`).
 
 ## Admin features
 
 - Login with Google or email and password (email accounts created manually in Firebase console)
 - Superadmin (`/admin`), three tabs:
   - Dashboard: totals across sites and one row per couple (wedding date, RSVP deadline, invitations, replies, seats), using count/sum aggregation queries (`src/admin-overview.js`)
-  - Download backup (Dashboard tab): one JSON file with every site, guest, reply, and setting; timestamps as `{ "__time": ISO }` (`src/admin-backup.js`). Attire photos are in it as links only, not the files.
+  - Download backup (Dashboard tab): one JSON file with every site, guest, reply, and setting; timestamps as `{ "__time": ISO }` (`src/admin-backup.js`). Attire photos are included.
   - Restore from backup (Dashboard tab): pick the file, tick sites; puts back each site, its config, invites, and replies through the normal rules (invites before replies), recreating deleted sites and re-adding them to `platform/settings`. Newer guests stay unless "Remove anything not in the backup" is ticked; downloads a safety backup first by default. Superadmins in the file are never restored (`src/admin-restore.js`).
   - Sites: add a site (couple, address, their emails), edit or delete a site, pick the home site, move the original single-couple data into a site (`src/admin-sites.js`)
   - Accounts: add or remove superadmins by email (`superadminEmails/{email}`), see couple accounts and their sites, add a couple to a site, optionally creating an email and password login (made on a second Firebase app so the superadmin stays signed in) (`src/admin-accounts.js`). Only emails given access are listed; listing every Auth user would need the Admin SDK on a server.
@@ -71,7 +72,7 @@ Each couple's data lives under `sites/{slug}`. `slug` is lowercase words joined 
 
 ## Optional upgrades (only if the client buys them)
 
-Prenup photo gallery (Storage is set up now, for attire photos), email/SMS notification on new RSVP, QR check-in at reception, visual seating chart, Tagalog/English toggle. (Couple-editable content is built.)
+Prenup photo gallery (needs Blaze and Storage), email/SMS notification on new RSVP, QR check-in at reception, visual seating chart, Tagalog/English toggle. (Couple-editable content is built.)
 
 ## Design rules
 

@@ -179,6 +179,6 @@ table.overview .bar i{display:block;height:100%;background:var(--ink);border-rad
 .ph img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px}
 .ph-cap{font-size:14px;padding:8px 10px}
 .ph-acts{display:flex;gap:10px;flex-wrap:wrap}
+.ph img:not([src]){background:var(--line)}
 .ph.uploading{place-items:center;aspect-ratio:3/4.6}
 .ph-wait{display:grid;gap:8px;justify-items:center;text-align:center;font-size:13px;color:var(--muted);padding:8px}
-.ph-wait progress{width:100%;accent-color:var(--gold)}

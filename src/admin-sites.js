@@ -6,8 +6,6 @@ import {
 } from 'firebase/firestore';
 import { content as defaults } from './content.js';
 import { CODE_PATTERN, escapeHtml as esc } from './codes.js';
-import { deleteObject, listAll, ref } from 'firebase/storage';
-import { siteStorage } from './storage.js';
 import { initOverview, loadOverview } from './admin-overview.js';
 import { initRestore } from './admin-restore.js';
 import { initAccounts, loadAccounts, render as renderAccounts } from './admin-accounts.js';
@@ -276,9 +274,7 @@ async function deleteSite() {
   if (typed.trim().toLowerCase() !== slug) return void ($('sd-err').textContent = "The address didn't match, so nothing was deleted.");
   $('sd-delete').disabled = true;
   try {
-    // Attire photos first: Storage checks the site doc to know who may delete them.
-    const photos = await listAll(ref(siteStorage(), `sites/${slug}/attire`)).catch(() => ({ items: [] }));
-    await Promise.all(photos.items.map((r) => deleteObject(r).catch(() => {})));
+    await deleteDocs(await getDocs(collection(db, 'sites', slug, 'photos')));
     await deleteDocs(await getDocs(collection(db, 'sites', slug, 'rsvps')));
     await deleteDocs(await getDocs(collection(db, 'sites', slug, 'invites')));
     const batch = writeBatch(db);

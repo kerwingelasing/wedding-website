@@ -94,14 +94,7 @@ function render(c, deadline) {
     .filter((s) => isHex(s.hex))
     .map((s) => `<div class="sw"><i style="background:${s.hex}"></i>${esc(s.name)}</div>`)
     .join('');
-  // Reference photos from the dashboard, shown only if they're on this project's Storage.
-  const photos = (Array.isArray(c.attirePhotos) ? c.attirePhotos : [])
-    .filter((p) => p && typeof p.url === 'string' && /^(https:\/\/firebasestorage\.googleapis\.com|http:\/\/127\.0\.0\.1:9199)\//.test(p.url))
-    .slice(0, 6);
-  $('attire-photos').hidden = !photos.length;
-  $('attire-photos').innerHTML = photos.map((p, i) => `<figure>
-      <a href="${esc(p.url)}" target="_blank" rel="noopener"><img src="${esc(p.url)}" alt="${esc(p.caption || `What to wear, example ${i + 1}`)}" loading="lazy" decoding="async"></a>
-      ${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ''}</figure>`).join('');
+  showAttirePhotos(c.attirePhotos);
   $('gifts').textContent = c.gifts;
 
   $('faq-list').innerHTML = c.faq
@@ -173,3 +166,40 @@ async function goHome() {
 if (slug) load();
 else if (location.pathname.split('/').filter(Boolean).length === 0) goHome();
 else noSite();
+
+// Attire reference photos: the list is in the wedding details, each picture is its own small doc.
+let photoRun = 0;
+async function showAttirePhotos(list) {
+  const run = ++photoRun;
+  const photos = (Array.isArray(list) ? list : [])
+    .filter((p) => p && typeof p.id === 'string' && /^[A-Za-z0-9]{8,40}$/.test(p.id)).slice(0, 6);
+  const box = $('attire-photos');
+  if (!isSlug(slug) || !photos.length) {
+    box.hidden = true;
+    box.innerHTML = '';
+    return;
+  }
+  const pics = await Promise.all(photos.map((p) => getDoc(doc(db, 'sites', slug, 'photos', p.id))
+    .then((d) => d.data()?.data).catch(() => null)));
+  if (run !== photoRun) return;
+  const shown = photos.map((p, i) => ({ ...p, src: pics[i] }))
+    .filter((p) => typeof p.src === 'string' && p.src.startsWith('data:image/jpeg;base64,'));
+  box.hidden = !shown.length;
+  box.innerHTML = shown.map((p, i) => `<figure>
+      <button type="button" class="ph-open" data-i="${i}" aria-label="View ${esc(p.caption || `photo ${i + 1}`)} larger">
+        <img src="${esc(p.src)}" alt="${esc(p.caption || `What to wear, example ${i + 1}`)}" decoding="async"></button>
+      ${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ''}</figure>`).join('');
+  box.onclick = (e) => {
+    const b = e.target.closest('.ph-open');
+    if (!b) return;
+    const p = shown[Number(b.dataset.i)];
+    const dlg = $('photoDlg');
+    $('photoDlg-img').src = p.src;
+    $('photoDlg-img').alt = p.caption || 'What to wear';
+    $('photoDlg-cap').textContent = p.caption || '';
+    dlg.showModal();
+  };
+}
+$('photoDlg').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget || e.target.closest('[data-close]')) $('photoDlg').close();
+});

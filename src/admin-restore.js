@@ -137,6 +137,16 @@ async function restoreSite(slug, exact, status) {
   }
 
   if (src.config?.site) await setDoc(ref('config', 'site'), decode(src.config.site));
+  // Attire photos before the details that list them. The rules stamp each with the time it's saved.
+  const photos = Object.entries(src.photos || {});
+  if (exact) {
+    const now = await getDocs(collection(db, 'sites', slug, 'photos'));
+    const keep = new Set(photos.map(([id]) => id));
+    await pool(now.docs.filter((d) => !keep.has(d.id)), (d) => deleteDoc(d.ref));
+  }
+  const badP = await pool(photos, ([id, d]) => setDoc(ref('photos', id), { data: d.data, createdAt: serverTimestamp() }));
+  if (badP.length) problems.push(`${badP.length} attire ${badP.length === 1 ? 'photo' : 'photos'}`);
+
   if (src.config?.content) {
     // The rules stamp wedding details with the time they're saved.
     await setDoc(ref('config', 'content'), { ...decode(src.config.content), updatedAt: serverTimestamp() })

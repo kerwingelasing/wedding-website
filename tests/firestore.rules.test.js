@@ -259,15 +259,52 @@ describe('config/content (wedding details)', () => {
   test('admin cannot save a bad ceremony date', () => assertFails(setDoc(s(admin(), 'config', 'content'), details({ ceremonyStart: 'next Saturday' }))));
   test('admin cannot remove every venue', () => assertFails(setDoc(s(admin(), 'config', 'content'), details({ venues: [] }))));
   test('admin cannot add unknown fields', () => assertFails(setDoc(s(admin(), 'config', 'content'), details({ photos: [] }))));
-  test('admin can save attire photos', () => assertSucceeds(setDoc(s(admin(), 'config', 'content'), details({ attirePhotos: [{ url: 'https://firebasestorage.googleapis.com/x', path: 'sites/paolo-and-bea/attire/abc12345.jpg', caption: 'Ladies' }] }))));
+  test('admin can save attire photos', () => assertSucceeds(setDoc(s(admin(), 'config', 'content'), details({ attirePhotos: [{ id: 'abc12345def', caption: 'Ladies' }] }))));
   test('details saved before attire photos existed still save', () => {
     const { attirePhotos, ...older } = details();
     return assertSucceeds(setDoc(s(admin(), 'config', 'content'), older));
   });
-  test('at most 6 attire photos', () => assertFails(setDoc(s(admin(), 'config', 'content'), details({ attirePhotos: Array(7).fill({ url: 'https://firebasestorage.googleapis.com/x', path: 'sites/paolo-and-bea/attire/abc12345.jpg', caption: 'Ladies' }) }))));
+  test('at most 6 attire photos', () => assertFails(setDoc(s(admin(), 'config', 'content'), details({ attirePhotos: Array(7).fill({ id: 'abc12345def', caption: 'Ladies' }) }))));
   test('admin cannot leave out a field', () => {
     const { faq, ...partial } = details();
     return assertFails(setDoc(s(admin(), 'config', 'content'), partial));
   });
   test('client-chosen updatedAt is denied', () => assertFails(setDoc(s(admin(), 'config', 'content'), details({ updatedAt: Timestamp.now() }))));
+});
+
+describe('photos (attire reference photos)', () => {
+  const PIC = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==';
+  const photo = (over = {}) => ({ data: PIC, createdAt: serverTimestamp(), ...over });
+  const p = (db, id = 'photo12345abc') => s(db, 'photos', id);
+
+  test('the couple can add a photo', () => assertSucceeds(setDoc(p(admin()), photo())));
+  test('anyone can view a photo by id', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(p(ctx.firestore()), { data: PIC, createdAt: Timestamp.now() }));
+    await assertSucceeds(getDoc(p(guest())));
+  });
+  test('guests cannot list the photos', () => assertFails(getDocs(sc(guest(), 'photos'))));
+  test('the couple can list their photos', () => assertSucceeds(getDocs(sc(admin(), 'photos'))));
+  test('superadmins can add a photo', () => assertSucceeds(setDoc(p(superadmin()), photo())));
+  test('guests cannot add a photo', () => assertFails(setDoc(p(guest()), photo())));
+  test('strangers cannot add a photo', () => assertFails(setDoc(p(stranger()), photo())));
+  test('an unverified account cannot add a photo', () => assertFails(setDoc(p(unverified()), photo())));
+  test('another couple cannot add a photo', () => assertFails(setDoc(p(otherCouple()), photo())));
+  test('no photos for a site that doesn\'t exist', () => assertFails(setDoc(doc(superadmin(), 'sites', 'no-such-site', 'photos', 'photo12345abc'), photo())));
+  test('only JPEG data', () => assertFails(setDoc(p(admin()), photo({ data: 'data:text/html;base64,PGgxPg==' }))));
+  test('no odd ids', () => assertFails(setDoc(p(admin(), 'bad-id!'), photo())));
+  test('no extra fields', () => assertFails(setDoc(p(admin()), photo({ caption: 'x' }))));
+  test('client-chosen time is denied', () => assertFails(setDoc(p(admin()), photo({ createdAt: Timestamp.now() }))));
+  test('no oversized photos', () => assertFails(setDoc(p(admin()), photo({ data: `data:image/jpeg;base64,${'A'.repeat(700000)}` }))));
+  test('photos cannot be changed', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(p(ctx.firestore()), { data: PIC, createdAt: Timestamp.now() }));
+    await assertFails(setDoc(p(admin()), photo()));
+  });
+  test('the couple can delete a photo', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(p(ctx.firestore()), { data: PIC, createdAt: Timestamp.now() }));
+    await assertSucceeds(deleteDoc(p(admin())));
+  });
+  test('another couple cannot delete it', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(p(ctx.firestore()), { data: PIC, createdAt: Timestamp.now() }));
+    await assertFails(deleteDoc(p(otherCouple())));
+  });
 });

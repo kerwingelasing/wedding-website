@@ -9,9 +9,7 @@ const notConfigured = firebaseConfig.projectId === 'REPLACE_ME';
 export const useEmulators = notConfigured || (isLocal && import.meta.env.VITE_USE_PROD !== '1');
 
 export const app = initializeApp(
-  useEmulators
-    ? { apiKey: 'demo-key', projectId: 'demo-wedding', authDomain: 'localhost', storageBucket: 'demo-wedding.appspot.com' }
-    : firebaseConfig,
+  useEmulators ? { apiKey: 'demo-key', projectId: 'demo-wedding', authDomain: 'localhost' } : firebaseConfig,
 );
 
 // Each page creates its own Firestore instance: the guest page uses the much smaller

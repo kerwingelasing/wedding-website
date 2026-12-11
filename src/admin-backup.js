@@ -16,14 +16,18 @@ const data = (snap) => (snap.exists() ? encode(snap.data()) : null);
 const byId = (snap) => Object.fromEntries(snap.docs.map((d) => [d.id, encode(d.data())]));
 
 async function backupSite(db, slug) {
-  const [site, siteConfig, content, invites, rsvps] = await Promise.all([
+  const [site, siteConfig, content, invites, rsvps, photos] = await Promise.all([
     getDoc(doc(db, 'sites', slug)),
     getDoc(doc(db, 'sites', slug, 'config', 'site')),
     getDoc(doc(db, 'sites', slug, 'config', 'content')),
     getDocs(collection(db, 'sites', slug, 'invites')),
     getDocs(collection(db, 'sites', slug, 'rsvps')),
+    getDocs(collection(db, 'sites', slug, 'photos')),
   ]);
-  return { site: data(site), config: { site: data(siteConfig), content: data(content) }, invites: byId(invites), rsvps: byId(rsvps) };
+  return {
+    site: data(site), config: { site: data(siteConfig), content: data(content) },
+    invites: byId(invites), rsvps: byId(rsvps), photos: byId(photos),
+  };
 }
 
 export async function downloadBackup({ db, getSites, setStatus }) {

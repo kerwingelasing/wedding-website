@@ -42,7 +42,7 @@ let unsub = null;
 
 export function initDetails(opts) {
   ({ contentRef, toast, friendlyError, onNames } = opts);
-  initPhotos({ slug: opts.slug, toast, friendlyError, onChange: () => setDirty(true) });
+  initPhotos({ photoRef: opts.photoRef, loadPhoto: opts.loadPhoto, toast, friendlyError, onChange: () => setDirty(true) });
 
   for (const [key, def] of Object.entries(LISTS)) {
     const wrap = document.querySelector(`[data-list="${key}"]`);
