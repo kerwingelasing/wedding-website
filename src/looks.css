@@ -141,6 +141,9 @@
 .hero .dz.tr{width:clamp(110px,24vw,180px);right:clamp(-80px,-9vw,-44px);top:30%}
 .hero .dz.bl{width:clamp(112px,30vw,220px);left:clamp(-70px,-9vw,-34px);bottom:clamp(-60px,-7vw,-30px)}
 .hero .dz.br{width:clamp(112px,30vw,220px);right:clamp(-70px,-9vw,-34px);bottom:clamp(-60px,-7vw,-30px)}
+/* A cascade of flowers down the card's left edge, between the corner clusters */
+.hero .dz.side{height:80%;width:auto;aspect-ratio:110/620;left:clamp(-40px,-3.6vw,-20px);top:50%;translate:0 -50%}
+@media (max-width:520px){ .hero .dz.side{height:64%;left:-34px} }
 .hero .dz.ball{--w:clamp(78px,20vw,140px);width:var(--w);right:14%;top:calc(var(--w) * -.97)}
 .hero .dz.glass{--w:clamp(62px,15vw,104px);width:var(--w);left:50%;translate:-50% 0;bottom:calc(var(--w) * -.62)}
 /* On narrow phones the side flowers would reach the names */
@@ -158,6 +161,7 @@
 .door .dz.top{top:-4%}
 .door .dz.bottom{bottom:-4%}
 .door.left .dz.top,.door.left .dz.bottom{left:-12%}
+.door .dz.side{height:62%;width:auto;aspect-ratio:110/620;left:-3%;top:50%;translate:0 -50%}
 .door.right .dz.top,.door.right .dz.bottom{right:-12%}
 /* A hot pink satin bow to match */
 [data-look="disco"] .band{background:linear-gradient(180deg,#FFD3E4,#FF86B8 45%,#D93A78 100%)}

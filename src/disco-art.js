@@ -73,12 +73,21 @@ function leaf(x, y, a, s, shade) {
     <path d="M0 -4 L0 -78" stroke="#E9F5D6" stroke-opacity=".6" stroke-width="1.4"/></g>`;
 }
 
-// Flower clusters for the corners. viewBox 0 0 200 200.
+// Flower clusters for the corners (viewBox 0 0 200 200), and v: a tall cascade down the card's
+// left edge (viewBox 0 0 110 620).
+const VIEWBOX = { v: '0 0 110 620' };
 const CLUSTERS = {
   a: [['leaf', 40, 170, -50, 0.9], ['leaf', 150, 40, 40, 0.8], ['hibiscus', 92, 96, 0.82, 'pink'], ['hibiscus', 160, 160, 0.42, 'peach']],
   b: [['leaf', 60, 160, -20, 0.8], ['lily', 104, 92, 0.95, 'blush'], ['hibiscus', 46, 52, 0.36, 'pink']],
   c: [['leaf', 30, 190, -30, 1], ['leaf', 70, 196, 10, 0.9], ['lily', 92, 120, 0.8, 'gold'], ['hibiscus', 150, 70, 0.5, 'peach']],
   d: [['leaf', 170, 180, 30, 0.9], ['leaf', 120, 196, -10, 0.8], ['hibiscus', 110, 104, 0.78, 'peach'], ['lily', 46, 150, 0.5, 'blush']],
+  v: [
+    ['leaf', 20, 92, -74, 0.5], ['leaf', 92, 150, 70, 0.46], ['leaf', 16, 236, -66, 0.5], ['leaf', 94, 304, 64, 0.46],
+    ['leaf', 18, 388, -70, 0.5], ['leaf', 92, 456, 66, 0.46], ['leaf', 20, 540, -60, 0.52],
+    ['hibiscus', 52, 44, 0.42, 'pink'], ['lily', 60, 116, 0.42, 'blush'], ['hibiscus', 50, 190, 0.44, 'peach'],
+    ['hibiscus', 62, 262, 0.38, 'pink'], ['lily', 50, 336, 0.44, 'gold'], ['hibiscus', 60, 410, 0.42, 'pink'],
+    ['lily', 50, 484, 0.4, 'blush'], ['hibiscus', 58, 560, 0.44, 'peach'],
+  ],
 };
 
 let uid = 0;
@@ -99,7 +108,7 @@ export function flowersSvg(kind = 'a', { standalone = false } = {}) {
   });
   const inner = `<defs>${defs}<filter id="${p}w" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>
     <g filter="url(#${p}w)" class="dz-art">${body}</g>`;
-  return standalone ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">${inner}</svg>` : inner;
+  return standalone ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEWBOX[kind] || '0 0 200 200'}">${inner}</svg>` : inner;
 }
 
 // Mirror ball hanging on a chain. viewBox 0 0 100 170 (ball centered at 50,115, radius 46).
