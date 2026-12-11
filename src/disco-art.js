@@ -76,12 +76,17 @@ function leaf(x, y, a, s, shade) {
 // Flower clusters for the corners (viewBox 0 0 200 200), and v: a tall cascade down the card's
 // left edge (viewBox 0 0 110 620).
 // h: a row of flowers along the card's top or bottom edge (viewBox 0 0 300 110).
-const VIEWBOX = { v: '0 0 110 620', h: '0 0 300 110' };
+// m: three big blooms for the short gap between the drinks (viewBox 0 0 200 110).
+const VIEWBOX = { v: '0 0 110 620', h: '0 0 300 110', m: '0 0 200 110' };
 const CLUSTERS = {
   a: [['leaf', 40, 170, -50, 0.9], ['leaf', 150, 40, 40, 0.8], ['hibiscus', 92, 96, 0.82, 'pink'], ['hibiscus', 160, 160, 0.42, 'peach']],
   b: [['leaf', 60, 160, -20, 0.8], ['lily', 104, 92, 0.95, 'blush'], ['hibiscus', 46, 52, 0.36, 'pink']],
   c: [['leaf', 30, 190, -30, 1], ['leaf', 70, 196, 10, 0.9], ['lily', 92, 120, 0.8, 'gold'], ['hibiscus', 150, 70, 0.5, 'peach']],
   d: [['leaf', 170, 180, 30, 0.9], ['leaf', 120, 196, -10, 0.8], ['hibiscus', 110, 104, 0.78, 'peach'], ['lily', 46, 150, 0.5, 'blush']],
+  m: [
+    ['leaf', 52, 26, -24, 0.7], ['leaf', 150, 24, 26, 0.7], ['leaf', 100, 104, 180, 0.6],
+    ['hibiscus', 46, 58, 0.78, 'pink'], ['hibiscus', 154, 58, 0.74, 'pink'], ['hibiscus', 100, 56, 0.86, 'peach'],
+  ],
   h: [
     ['leaf', 70, 30, -20, 0.65], ['leaf', 150, 96, 160, 0.65], ['leaf', 228, 26, 24, 0.65], ['leaf', 20, 92, -140, 0.6], ['leaf', 286, 90, 140, 0.6],
     ['hibiscus', 40, 56, 0.73, 'pink'], ['lily', 108, 54, 0.7, 'blush'], ['hibiscus', 174, 58, 0.78, 'peach'],
