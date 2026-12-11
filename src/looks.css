@@ -164,9 +164,9 @@
 .door .dz.top{top:-4%}
 .door .dz.bottom{bottom:-4%}
 .door.left .dz.top,.door.left .dz.bottom{left:-12%}
-.door .dz.citrus{width:clamp(58px,12vw,110px);left:-4%;top:55%;z-index:1}
+.door .dz.citrus{width:clamp(78px,17vw,140px);left:-4%;top:55%;z-index:1}
 .door .dz.sunrise{width:clamp(64px,14vw,120px);left:14%;bottom:3%;z-index:1}
-.door .dz.side{height:62%;width:auto;aspect-ratio:110/620;left:-3%;top:50%;translate:0 -50%}
+.door .dz.side{height:76%;width:auto;aspect-ratio:110/620;left:-3%;top:50%;translate:0 -50%}
 .door.right .dz.top,.door.right .dz.bottom{right:-12%}
 /* A hot pink satin bow to match */
 [data-look="disco"] .band{background:linear-gradient(180deg,#FFD3E4,#FF86B8 45%,#D93A78 100%)}
