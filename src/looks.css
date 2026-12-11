@@ -165,7 +165,7 @@
   /* The card is taller than one column here: one hangs from the top flowers, a second rises from
      the bottom ones, and they overlap in the middle so there's no gap */
   .hero .dz.side{height:auto;width:78px;left:-46px;top:54px;translate:none}
-  [data-look="disco"] .hero .dz.side2{display:block;height:auto;width:78px;left:-46px;bottom:70px;scale:1 -1}
+  [data-look="disco"] .hero .dz.side2{display:block;height:auto;width:78px;left:-46px;bottom:40px;scale:1 -1}
   .hero .dz.citrus{width:78px;left:-40px}
   .hero .dz.row-top{width:clamp(150px,44%,190px);left:52px}
   .hero .dz.sunrise{--w:66px;left:4px}
