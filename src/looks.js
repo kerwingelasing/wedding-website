@@ -1,6 +1,6 @@
 // Site looks the couple can switch between on the dashboard. Saved as config/site.theme.
 // Keep the ids in step with firestore.rules; the styles live in styles.css (blush, the default)
-// and looks.css (golden, garden).
+// and looks.css (golden, garden, disco).
 export const LOOKS = [
   {
     id: 'blush',
@@ -19,6 +19,12 @@ export const LOOKS = [
     name: 'Garden arch',
     desc: 'Sage and ivory with a fine gold arch around the names and white blooms at its base.',
     swatches: ['#F5F3EC', '#E3EADF', '#9C7A43', '#1E3B30'],
+  },
+  {
+    id: 'disco',
+    name: 'Tropical disco',
+    desc: 'Hot pink and orange swirls, hibiscus and lilies, a mirror ball and a pink card behind the names. After-dark glow in dark mode.',
+    swatches: ['#FF4F9A', '#FF8A3D', '#F7A6BA', '#4A1730'],
   },
 ];
 

@@ -8,5 +8,5 @@ catch (e) { document.documentElement.classList.add('intro-on'); }
 try {
   var slug = location.pathname.split('/').filter(Boolean)[0] || '';
   var look = new URLSearchParams(location.search).get('look') || (JSON.parse(localStorage.getItem('site-content:' + slug.toLowerCase())) || {}).theme;
-  if (/^(blush|golden|garden)$/.test(look)) document.documentElement.dataset.look = look;
+  if (/^(blush|golden|garden|disco)$/.test(look)) document.documentElement.dataset.look = look;
 } catch (e) {}

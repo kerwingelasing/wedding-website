@@ -5,4 +5,4 @@
 // /admin alone (the superadmin's site list) uses plain neutral colors instead.
 try { var site = (location.pathname.split('/').filter(Boolean)[1] || '').toLowerCase();
   if (!site) document.documentElement.dataset.admin = 'plain';
-  var look = site && localStorage.getItem('site-look:' + site); if (/^(blush|golden|garden)$/.test(look)) document.documentElement.dataset.look = look; } catch (e) {}
+  var look = site && localStorage.getItem('site-look:' + site); if (/^(blush|golden|garden|disco)$/.test(look)) document.documentElement.dataset.look = look; } catch (e) {}

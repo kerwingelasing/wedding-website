@@ -6,7 +6,7 @@ import {
 import { escapeHtml as esc } from './codes.js';
 import { initRsvp } from './rsvp.js';
 import { initIntro, initReveals } from './intro.js';
-import { drawBlooms, drawRidge, scatter } from './decor.js';
+import { drawBlooms, drawDisco, drawRidge, scatter } from './decor.js';
 import { DEFAULT_LOOK, applyLook, isLook } from './looks.js';
 import { isSlug, siteKey, slugFromPath } from './sites.js';
 
@@ -33,6 +33,7 @@ function withTimeout(promise, ms) {
 scatter($('hero-confetti'), { petals: 14, sparkles: 34, keepClear: (x, y) => x > 16 && x < 84 && y > 8 && y < 92 });
 drawRidge('.ridge');
 drawBlooms('.blooms');
+drawDisco('.dz');
 
 // ?look=golden previews a look without saving it (the dashboard's Preview button uses this).
 const previewLook = new URLSearchParams(location.search).get('look');

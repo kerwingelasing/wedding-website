@@ -1,9 +1,9 @@
 /* Site looks picked on the dashboard (config/site.theme, set on <html data-look>).
-   "blush" is the default and lives in styles.css and intro.css; this file adds "golden" and
-   "garden", each with light and dark tokens, its hero scene, and matching opening doors. */
+   "blush" is the default and lives in styles.css and intro.css; this file adds "golden",
+   "garden" and "disco", each with light and dark tokens, its hero scene, and matching opening doors. */
 
 /* Decorations that belong to one look only */
-.sun,.ridge,.blooms,.door-arch{display:none}
+.sun,.ridge,.blooms,.door-arch,.dz{display:none}
 
 /* ---------- Golden hour over Taal ---------- */
 :root[data-look="golden"]{
@@ -96,3 +96,74 @@
 .door .blooms{position:absolute;bottom:0;width:clamp(90px,26vw,170px);height:auto;aspect-ratio:90/110}
 .door.left .blooms{left:0}
 .door.right .blooms{right:0;scale:-1 1}
+
+/* ---------- Tropical disco ---------- */
+/* Marbled pink and orange swirl, a pink card behind the names with hibiscus and lilies at its
+   corners, a mirror ball hanging over it and a coupe at its foot (artwork in src/disco-art.js).
+   The marble images are generated from marbleSvg(); regenerate them if the colors change. */
+:root[data-look="disco"]{
+  --bg:#FFF2F5; --surface:#FFFFFF; --ink:#4A1730; --muted:#7A2C4A; --line:#F7CFDA; --gold:#E2663A; --leaf:#D63384;
+  --paper:#FFF2F5; --sparkle:#FFFFFF; --petal:#FF8FB1;
+  --card:#F7A6BA; --card-edge:rgba(255,255,255,.55); --card-shadow:rgba(140,20,70,.28); --hot:#FF5FA8;
+  --tint-1:rgba(255,95,168,.16); --tint-2:rgba(255,138,61,.14);
+  --marble:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22700%22%20viewBox%3D%220%200%20400%20700%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22mb%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.34%22%20y2%3D%22.22%22%20spreadMethod%3D%22reflect%22%3E%3Cstop%20offset%3D%220.00%22%20stop-color%3D%22%23FF3D8B%22%2F%3E%3Cstop%20offset%3D%220.20%22%20stop-color%3D%22%23FF8A3D%22%2F%3E%3Cstop%20offset%3D%220.40%22%20stop-color%3D%22%23FFB3C4%22%2F%3E%3Cstop%20offset%3D%220.60%22%20stop-color%3D%22%23FF5FA8%22%2F%3E%3Cstop%20offset%3D%220.80%22%20stop-color%3D%22%23FF7A2E%22%2F%3E%3Cstop%20offset%3D%221.00%22%20stop-color%3D%22%23FF3D8B%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22mf%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.0045%20.0065%22%20numOctaves%3D%223%22%20seed%3D%2211%22%2F%3E%3CfeDisplacementMap%20in%3D%22SourceGraphic%22%20scale%3D%22220%22%20xChannelSelector%3D%22R%22%20yChannelSelector%3D%22G%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20x%3D%22-120%22%20y%3D%22-210%22%20width%3D%22640%22%20height%3D%221120%22%20fill%3D%22url(%23mb)%22%20filter%3D%22url(%23mf)%22%2F%3E%3C%2Fsvg%3E");
+}
+@media (prefers-color-scheme: dark){
+  :root[data-look="disco"]:not([data-theme="light"]){
+    --bg:#1C0B17; --surface:#2A1123; --ink:#FFE9F0; --muted:#F0B4C8; --line:#45203A; --gold:#FF9A5C; --leaf:#FF7DB4;
+    --paper:#1C0B17; --sparkle:#FFD6EA; --petal:#B83A6E;
+    --card:#3A1530; --card-edge:rgba(255,143,190,.35); --card-shadow:rgba(0,0,0,.5); --hot:#5A1238;
+    --tint-1:rgba(255,95,168,.10); --tint-2:rgba(255,138,61,.08);
+    --marble:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22700%22%20viewBox%3D%220%200%20400%20700%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22mb%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.34%22%20y2%3D%22.22%22%20spreadMethod%3D%22reflect%22%3E%3Cstop%20offset%3D%220.00%22%20stop-color%3D%22%233B0A2A%22%2F%3E%3Cstop%20offset%3D%220.20%22%20stop-color%3D%22%237A1F3D%22%2F%3E%3Cstop%20offset%3D%220.40%22%20stop-color%3D%22%232A0B26%22%2F%3E%3Cstop%20offset%3D%220.60%22%20stop-color%3D%22%238E2350%22%2F%3E%3Cstop%20offset%3D%220.80%22%20stop-color%3D%22%236B2A16%22%2F%3E%3Cstop%20offset%3D%221.00%22%20stop-color%3D%22%233B0A2A%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22mf%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.0045%20.0065%22%20numOctaves%3D%223%22%20seed%3D%2211%22%2F%3E%3CfeDisplacementMap%20in%3D%22SourceGraphic%22%20scale%3D%22220%22%20xChannelSelector%3D%22R%22%20yChannelSelector%3D%22G%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20x%3D%22-120%22%20y%3D%22-210%22%20width%3D%22640%22%20height%3D%221120%22%20fill%3D%22url(%23mb)%22%20filter%3D%22url(%23mf)%22%2F%3E%3C%2Fsvg%3E");
+  }
+}
+:root[data-look="disco"][data-theme="dark"]{
+  --bg:#1C0B17; --surface:#2A1123; --ink:#FFE9F0; --muted:#F0B4C8; --line:#45203A; --gold:#FF9A5C; --leaf:#FF7DB4;
+  --paper:#1C0B17; --sparkle:#FFD6EA; --petal:#B83A6E;
+  --card:#3A1530; --card-edge:rgba(255,143,190,.35); --card-shadow:rgba(0,0,0,.5); --hot:#5A1238;
+  --tint-1:rgba(255,95,168,.10); --tint-2:rgba(255,138,61,.08);
+  --marble:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22400%22%20height%3D%22700%22%20viewBox%3D%220%200%20400%20700%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22mb%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.34%22%20y2%3D%22.22%22%20spreadMethod%3D%22reflect%22%3E%3Cstop%20offset%3D%220.00%22%20stop-color%3D%22%233B0A2A%22%2F%3E%3Cstop%20offset%3D%220.20%22%20stop-color%3D%22%237A1F3D%22%2F%3E%3Cstop%20offset%3D%220.40%22%20stop-color%3D%22%232A0B26%22%2F%3E%3Cstop%20offset%3D%220.60%22%20stop-color%3D%22%238E2350%22%2F%3E%3Cstop%20offset%3D%220.80%22%20stop-color%3D%22%236B2A16%22%2F%3E%3Cstop%20offset%3D%221.00%22%20stop-color%3D%22%233B0A2A%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22mf%22%20x%3D%22-20%25%22%20y%3D%22-20%25%22%20width%3D%22140%25%22%20height%3D%22140%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%22.0045%20.0065%22%20numOctaves%3D%223%22%20seed%3D%2211%22%2F%3E%3CfeDisplacementMap%20in%3D%22SourceGraphic%22%20scale%3D%22220%22%20xChannelSelector%3D%22R%22%20yChannelSelector%3D%22G%22%2F%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Crect%20x%3D%22-120%22%20y%3D%22-210%22%20width%3D%22640%22%20height%3D%221120%22%20fill%3D%22url(%23mb)%22%20filter%3D%22url(%23mf)%22%2F%3E%3C%2Fsvg%3E");
+}
+[data-look="disco"] .petal{display:none}
+[data-look="disco"] .dz{display:block}
+.dz{height:auto;pointer-events:none}
+
+/* Hero: the marble fills the screen; the names sit on a tall pink card */
+[data-look="disco"] .hero{background:var(--marble) center/cover no-repeat,var(--hot);padding:clamp(52px,8svh,84px) 18px clamp(64px,9svh,100px)}
+[data-look="disco"] .hero::after{display:none}
+[data-look="disco"] .hero-card{width:min(100%,720px);min-height:min(74svh,720px);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:clamp(76px,10svh,104px) clamp(16px,5vw,44px) clamp(86px,11svh,116px);border-radius:4px;
+  background:var(--card);box-shadow:0 24px 60px var(--card-shadow),inset 0 0 0 1px var(--card-edge)}
+[data-look="disco"] .hero h1{font-size:clamp(44px,min(9.5vw,12svh),96px)}
+[data-look="disco"] .count div{background:color-mix(in srgb,var(--surface) 45%,transparent)}
+.hero .dz{position:absolute;z-index:3}
+.hero .dz.tl{width:clamp(118px,32vw,230px);left:clamp(-72px,-9vw,-34px);top:clamp(-74px,-9vw,-40px)}
+.hero .dz.tr{width:clamp(110px,24vw,180px);right:clamp(-80px,-9vw,-44px);top:30%}
+.hero .dz.bl{width:clamp(112px,30vw,220px);left:clamp(-70px,-9vw,-34px);bottom:clamp(-60px,-7vw,-30px)}
+.hero .dz.br{width:clamp(112px,30vw,220px);right:clamp(-70px,-9vw,-34px);bottom:clamp(-60px,-7vw,-30px)}
+.hero .dz.ball{--w:clamp(78px,20vw,140px);width:var(--w);right:14%;top:calc(var(--w) * -.97)}
+.hero .dz.glass{--w:clamp(62px,15vw,104px);width:var(--w);left:50%;translate:-50% 0;bottom:calc(var(--w) * -.62)}
+/* On narrow phones the side flowers would reach the names */
+@media (max-width:520px){ [data-look="disco"] .hero .dz.tr{display:none} }
+
+/* Doors: the marble spans both doors, the mirror ball splits down the seam, flowers in the outer corners */
+:root[data-look="disco"] .face.front{background:var(--marble) 0 0/200% 100% no-repeat,var(--hot)}
+:root[data-look="disco"] .door.left .face.front{background-position:left top}
+:root[data-look="disco"] .door.right .face.front{background-position:right top}
+.door .dz{position:absolute}
+.door .dz.ball{--w:clamp(96px,26vw,170px);width:var(--w);top:calc(var(--w) * -.32)}
+.door.left .dz.ball{right:calc(var(--w) * -.5)}
+.door.right .dz.ball{left:calc(var(--w) * -.5)}
+.door .dz.top,.door .dz.bottom{width:clamp(140px,40vw,280px)}
+.door .dz.top{top:-4%}
+.door .dz.bottom{bottom:-4%}
+.door.left .dz.top,.door.left .dz.bottom{left:-12%}
+.door.right .dz.top,.door.right .dz.bottom{right:-12%}
+/* A hot pink satin bow to match */
+[data-look="disco"] .band{background:linear-gradient(180deg,#FFD3E4,#FF86B8 45%,#D93A78 100%)}
+[data-look="disco"] #satin stop:nth-child(1){stop-color:#FFE4EF}
+[data-look="disco"] #satin stop:nth-child(2){stop-color:#FF97C4}
+[data-look="disco"] #satin stop:nth-child(3){stop-color:#E0477F}
+[data-look="disco"] #satin-shade stop:nth-child(1){stop-color:#C2336B}
+[data-look="disco"] #satin-shade stop:nth-child(2){stop-color:#FFA3CB}
+[data-look="disco"] .bow g{stroke:#A11D55}

@@ -197,7 +197,7 @@ service cloud.firestore {
           && (docId != 'site' || request.resource.data.deadline is timestamp)
           // Site look picked on the dashboard. Keep in step with src/looks.js.
           && (docId != 'site' || !('theme' in request.resource.data)
-              || request.resource.data.theme in ['blush', 'golden', 'garden'])
+              || request.resource.data.theme in ['blush', 'golden', 'garden', 'disco'])
           && (docId != 'content' || validContent(request.resource.data));
       }
     }

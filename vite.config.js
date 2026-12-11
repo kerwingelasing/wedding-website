@@ -41,7 +41,7 @@ async function readDoc(path) {
   return fieldsFromRest((await res.json()).fields);
 }
 
-const LOOK_IDS = ['blush', 'golden', 'garden'];
+const LOOK_IDS = ['blush', 'golden', 'garden', 'disco'];
 
 // Every site listed in platform/settings, with its details and look. Unreachable sites are skipped.
 async function liveSites() {

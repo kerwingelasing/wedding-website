@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
+import { ballSvg, flowersSvg, glassSvg, marbleSvg } from '../src/disco-art.js';
 
 const require = createRequire(import.meta.url);
 const font = (pkg, file) => readFileSync(require.resolve(`@fontsource/${pkg}/files/${file}`));
@@ -18,11 +19,12 @@ const FONTS = [
 
 const W = 1200, H = 630;
 
-// Same colors as styles.css (blush) and looks.css (golden, garden), light mode.
+// Same colors as styles.css (blush) and looks.css (golden, garden, disco), light mode.
 const LOOKS = {
   blush: { ink: '#3A2A2C', muted: '#7A6466', gold: '#B08A4F' },
   golden: { ink: '#3B2E2A', muted: '#7C6658', gold: '#B4823F' },
   garden: { ink: '#1E3B30', muted: '#5C6B62', gold: '#9C7A43' },
+  disco: { ink: '#4A1730', muted: '#7A2C4A', gold: '#E2663A' },
 };
 
 // A fixed scatter, so the image is the same on every build.
@@ -31,6 +33,19 @@ const PETALS = [[70, 90, 20, 30], [150, 520, 16, 110], [1080, 120, 18, 60], [113
 const SPARKLES = [[60, 380], [200, 120], [300, 560], [130, 600], [1000, 80], [1150, 300], [900, 590], [1110, 220], [260, 460], [950, 430]];
 
 function background(look) {
+  if (look === 'disco') {
+    // Marble behind a pink card, flowers at its corners, the mirror ball and the coupe.
+    const marble = marbleSvg(false, W, H).replace(/^<svg[^>]*>|<\/svg>$/g, '');
+    const art = (inner, x, y, w, h, vb) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb}">${inner}</svg>`;
+    return `<rect width="${W}" height="${H}" fill="#FF5FA8"/>${marble}
+      <rect x="230" y="70" width="740" height="500" rx="4" fill="#F7A6BA" stroke="#fff" stroke-opacity=".55"/>
+      ${art(flowersSvg('a'), 150, -10, 210, 210, '0 0 200 200')}
+      ${art(flowersSvg('b'), 960, 230, 150, 150, '0 0 200 200')}
+      ${art(flowersSvg('c'), 150, 440, 200, 200, '0 0 200 200')}
+      ${art(flowersSvg('d'), 860, 440, 200, 200, '0 0 200 200')}
+      ${art(ballSvg(), 770, -60, 110, 187, '0 0 100 170')}
+      ${art(glassSvg(), 560, 520, 80, 107, '0 0 120 160')}`;
+  }
   if (look === 'golden') {
     return `<defs>
         <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">

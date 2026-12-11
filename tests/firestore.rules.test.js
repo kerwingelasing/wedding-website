@@ -239,6 +239,7 @@ describe('config', () => {
   test('admin can move the deadline', () => assertSucceeds(updateDoc(s(admin(), 'config', 'site'), { deadline: Timestamp.now() })));
   test('admin cannot set a non-date deadline', () => assertFails(setDoc(s(admin(), 'config', 'site'), { deadline: 'Jan 10' })));
   test('admin can pick a site look', () => assertSucceeds(updateDoc(s(admin(), 'config', 'site'), { theme: 'golden' })));
+  test('admin can pick the tropical disco look', () => assertSucceeds(updateDoc(s(admin(), 'config', 'site'), { theme: 'disco' })));
   test('admin cannot pick an unknown look', () => assertFails(updateDoc(s(admin(), 'config', 'site'), { theme: 'neon' })));
   test('guest cannot change the site look', () => assertFails(updateDoc(s(guest(), 'config', 'site'), { theme: 'garden' })));
   test('non-admin cannot change the site look', () => assertFails(updateDoc(s(stranger(), 'config', 'site'), { theme: 'garden' })));
