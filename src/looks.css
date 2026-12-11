@@ -143,26 +143,29 @@
 .hero .dz.br{width:clamp(112px,30vw,220px);right:clamp(-70px,-9vw,-34px);bottom:clamp(-60px,-7vw,-30px)}
 /* A cascade of flowers down the card's left edge, between the corner clusters */
 .hero .dz.side{height:80%;width:auto;aspect-ratio:110/620;left:clamp(-40px,-3.6vw,-20px);top:50%;translate:0 -50%}
-@media (max-width:520px){ .hero .dz.side{height:62%;left:-50px} }
 /* Rows of flowers along the top edge (toward the mirror ball) and the bottom edge (around the drinks) */
 .hero .dz.row-top{width:clamp(150px,34%,300px);left:clamp(70px,20%,190px);top:0;translate:0 -50%}
 .hero .dz.row-bottom{width:clamp(140px,28%,260px);left:calc(50% + clamp(44px,8vw,80px));bottom:0;translate:0 50%}
 /* Between the two drinks, where there's room */
 .hero .dz.row-mid{width:18%;left:27%;bottom:0;translate:0 50%}
-@media (max-width:520px){ [data-look="disco"] .hero .dz.row-mid{display:none} .hero .dz.row-top{width:122px;left:64px} }
 /* A grapefruit slice in the flower column, and a sunrise cocktail at the bottom left */
 .hero .dz.citrus{z-index:4;width:clamp(70px,12vw,124px);left:clamp(-54px,-4.4vw,-30px);top:57%}
 .hero .dz.sunrise{z-index:4;--w:clamp(68px,13vw,118px);width:var(--w);left:clamp(44px,13%,130px);bottom:calc(var(--w) * -.5)}
 .hero .dz.ball{--w:clamp(78px,20vw,140px);width:var(--w);right:14%;top:calc(var(--w) * -.97)}
 .hero .dz.glass{--w:clamp(62px,15vw,104px);width:var(--w);left:50%;translate:-50% 0;bottom:calc(var(--w) * -.62)}
-/* On narrow phones the side flowers would reach the names */
-/* Phones: tuck the corner flowers up and out so a long invitation line stays clear, and keep the
-   right-side flowers small against the card's edge */
+/* Phones: as full as the wide layout, with the text kept clear. The card gets more room at the top
+   and sides, the flowers hug its edges, and the drinks move apart so blooms fit between them. */
 @media (max-width:520px){
-  [data-look="disco"] .hero-card{padding-top:clamp(96px,12svh,116px);padding-inline:30px}
-  [data-look="disco"] .hero h1{font-size:clamp(36px,11vw,52px)}
-  .hero .dz.tl{width:124px;left:-46px;top:-60px}
-  .hero .dz.tr{width:92px;right:-50px;top:34%}
+  [data-look="disco"] .hero-card{padding-top:clamp(100px,13svh,120px);padding-inline:clamp(32px,9.5vw,40px)}
+  [data-look="disco"] .hero h1{font-size:clamp(36px,10.6vw,52px)}
+  .hero .dz.tl{width:132px;left:-48px;top:-62px}
+  .hero .dz.tr{width:104px;right:-54px;top:34%}
+  .hero .dz.side{height:auto;width:78px;left:-46px}
+  .hero .dz.citrus{width:78px;left:-40px}
+  .hero .dz.row-top{width:clamp(150px,44%,190px);left:52px}
+  .hero .dz.sunrise{--w:66px;left:4px}
+  .hero .dz.row-mid{width:76px;left:calc(50% - 31px - 70px)}
+  .hero .dz.row-bottom{width:clamp(150px,44%,200px);left:calc(50% + 22px)}
 }
 
 /* Doors: the marble spans both doors, the mirror ball splits down the seam, flowers in the outer corners */
