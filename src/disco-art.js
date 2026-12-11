@@ -165,3 +165,55 @@ export function glassSvg({ standalone = false } = {}) {
     <circle cx="96" cy="24" r="16" fill="none" stroke="#5E9A2A" stroke-width="1.6"/>`;
   return standalone ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160">${inner}</svg>` : inner;
 }
+
+// Wedges of a citrus wheel centered on cx,cy: rind, pith, juicy segments. Shared by the slice and
+// the drink's garnish.
+function citrusWheel(p, cx, cy, r, { rind = '#F26B3A', flesh = ['#FF8A6A', '#E8434F'], pith = '#FFE6CF', n = 10 } = {}) {
+  const fr = r * 0.82;
+  let segs = '';
+  for (let i = 0; i < n; i++) {
+    const a0 = ((i * 360) / n + 3) * (Math.PI / 180), a1 = (((i + 1) * 360) / n - 3) * (Math.PI / 180);
+    const ir = r * 0.1;
+    const P = (a, rr) => `${(cx + Math.cos(a) * rr).toFixed(2)} ${(cy + Math.sin(a) * rr).toFixed(2)}`;
+    segs += `<path d="M${P(a0, ir)} L${P(a0, fr)} A${fr} ${fr} 0 0 1 ${P(a1, fr)} L${P(a1, ir)} Z" fill="url(#${p}f)"/>`;
+    // A few juice sacs per wedge
+    for (let k = 0; k < 3; k++) {
+      const a = a0 + (a1 - a0) * (0.25 + k * 0.25), rr = fr * (0.45 + (k % 2) * 0.3);
+      segs += `<ellipse cx="${(cx + Math.cos(a) * rr).toFixed(1)}" cy="${(cy + Math.sin(a) * rr).toFixed(1)}" rx="${(r * 0.05).toFixed(1)}" ry="${(r * 0.12).toFixed(1)}" transform="rotate(${((a * 180) / Math.PI + 90).toFixed(0)} ${(cx + Math.cos(a) * rr).toFixed(1)} ${(cy + Math.sin(a) * rr).toFixed(1)})" fill="#fff" fill-opacity=".22"/>`;
+    }
+  }
+  return `<defs><radialGradient id="${p}f" cx="${cx}" cy="${cy}" r="${fr}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${flesh[0]}"/><stop offset="1" stop-color="${flesh[1]}"/></radialGradient></defs>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="${rind}"/>
+    <circle cx="${cx}" cy="${cy}" r="${(r * 0.9).toFixed(2)}" fill="${pith}"/>${segs}
+    <circle cx="${cx}" cy="${cy}" r="${(r * 0.08).toFixed(2)}" fill="${pith}"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#B8401F" stroke-opacity=".35" stroke-width="${(r * 0.03).toFixed(2)}"/>`;
+}
+
+// A grapefruit slice. viewBox 0 0 120 120.
+export function citrusSvg({ standalone = false } = {}) {
+  const p = `dz${uid++}`;
+  const inner = `${citrusWheel(p, 60, 60, 56)}
+    <path d="M24 34 A 46 46 0 0 1 52 16" stroke="#fff" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  return standalone ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">${inner}</svg>` : inner;
+}
+
+// A sunrise cocktail: rocks glass, yellow to red, ice, an orange wheel and a cherry. viewBox 0 0 130 150.
+export function sunriseSvg({ standalone = false } = {}) {
+  const p = `dz${uid++}`;
+  const ice = [[40, 70, -8], [66, 64, 10], [52, 90, 4], [78, 92, -12]]
+    .map(([x, y, a]) => `<rect x="${x}" y="${y}" width="20" height="18" rx="4" transform="rotate(${a} ${x + 10} ${y + 9})" fill="#fff" fill-opacity=".28" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>`).join('');
+  const inner = `<defs>
+      <linearGradient id="${p}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD54A"/><stop offset=".55" stop-color="#FF9A3C"/><stop offset="1" stop-color="#E8384F"/></linearGradient>
+      <clipPath id="${p}c"><path d="M30 64 L104 64 L99 138 L35 138 Z"/></clipPath></defs>
+    <path d="M26 50 L108 50 L102 142 L32 142 Z" fill="#fff" fill-opacity=".3"/>
+    <path d="M30 64 L104 64 L99 138 L35 138 Z" fill="url(#${p}d)"/>
+    <g clip-path="url(#${p}c)">${ice}</g>
+    <path d="M32 132 L102 132 L102 142 L32 142 Z" fill="#fff" fill-opacity=".35"/>
+    <path d="M26 50 L108 50 L102 142 L32 142 Z" fill="none" stroke="#9AA5B1" stroke-opacity=".8" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M36 58 L40 128" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="67" cy="50" rx="41" ry="4" fill="none" stroke="#9AA5B1" stroke-opacity=".7" stroke-width="1.4"/>
+    <g transform="rotate(-18 34 46)">${citrusWheel(`${p}o`, 34, 46, 22, { rind: '#F7A21B', flesh: ['#FFC24A', '#FF8F1F'], pith: '#FFF0C9', n: 8 })}</g>
+    <path d="M60 40 Q 66 18 82 10" stroke="#5E8A2A" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="58" cy="44" r="9" fill="#D7193F"/><circle cx="55" cy="41" r="2.6" fill="#fff" fill-opacity=".7"/>`;
+  return standalone ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 150">${inner}</svg>` : inner;
+}

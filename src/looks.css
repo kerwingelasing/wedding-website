@@ -144,6 +144,9 @@
 /* A cascade of flowers down the card's left edge, between the corner clusters */
 .hero .dz.side{height:80%;width:auto;aspect-ratio:110/620;left:clamp(-40px,-3.6vw,-20px);top:50%;translate:0 -50%}
 @media (max-width:520px){ .hero .dz.side{height:64%;left:-34px} }
+/* A grapefruit slice in the flower column, and a sunrise cocktail at the bottom left */
+.hero .dz.citrus{z-index:4;width:clamp(70px,12vw,124px);left:clamp(-54px,-4.4vw,-30px);top:57%}
+.hero .dz.sunrise{z-index:4;--w:clamp(68px,13vw,118px);width:var(--w);left:clamp(44px,13%,130px);bottom:calc(var(--w) * -.5)}
 .hero .dz.ball{--w:clamp(78px,20vw,140px);width:var(--w);right:14%;top:calc(var(--w) * -.97)}
 .hero .dz.glass{--w:clamp(62px,15vw,104px);width:var(--w);left:50%;translate:-50% 0;bottom:calc(var(--w) * -.62)}
 /* On narrow phones the side flowers would reach the names */
@@ -161,6 +164,8 @@
 .door .dz.top{top:-4%}
 .door .dz.bottom{bottom:-4%}
 .door.left .dz.top,.door.left .dz.bottom{left:-12%}
+.door .dz.citrus{width:clamp(58px,12vw,110px);left:-4%;top:55%;z-index:1}
+.door .dz.sunrise{width:clamp(64px,14vw,120px);left:14%;bottom:3%;z-index:1}
 .door .dz.side{height:62%;width:auto;aspect-ratio:110/620;left:-3%;top:50%;translate:0 -50%}
 .door.right .dz.top,.door.right .dz.bottom{right:-12%}
 /* A hot pink satin bow to match */

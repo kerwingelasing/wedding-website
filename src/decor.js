@@ -1,7 +1,7 @@
 // Decorations for the hero and the opening doors: drifting petals and twinkling sparkles
 // (blush and golden looks), bloom clusters (garden look), and the tropical disco artwork.
 // Colors and motion live in styles.css (.petal, .sparkle); this only scatters them.
-import { ballSvg, flowersSvg, glassSvg } from './disco-art.js';
+import { ballSvg, citrusSvg, flowersSvg, glassSvg, sunriseSvg } from './disco-art.js';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 
@@ -73,6 +73,7 @@ export function drawRidge(selector) {
 export function drawDisco(selector) {
   for (const svg of document.querySelectorAll(selector)) {
     const art = svg.dataset.art || '';
-    svg.innerHTML = art === 'ball' ? ballSvg() : art === 'glass' ? glassSvg() : flowersSvg(art.split('-')[1] || 'a');
+    const draw = { ball: ballSvg, glass: glassSvg, citrus: citrusSvg, sunrise: sunriseSvg }[art];
+    svg.innerHTML = draw ? draw() : flowersSvg(art.split('-')[1] || 'a');
   }
 }
