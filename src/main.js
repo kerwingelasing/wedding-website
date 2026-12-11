@@ -18,6 +18,9 @@ const slug = slugFromPath();
 const CACHE_KEY = siteKey(slug, 'site-content');
 
 const db = getFirestore(app);
+// Counts photo loads so a slow, older one can't overwrite a newer one. Declared up here because
+// render() can run before the rest of this file does (from the copy saved on the guest's phone).
+let photoRun = 0;
 if (useEmulators) connectFirestoreEmulator(db, ...FIRESTORE_EMULATOR);
 
 const cache = {
@@ -169,7 +172,6 @@ else if (location.pathname.split('/').filter(Boolean).length === 0) goHome();
 else noSite();
 
 // Attire reference photos: the list is in the wedding details, each picture is its own small doc.
-let photoRun = 0;
 async function showAttirePhotos(list) {
   const run = ++photoRun;
   const photos = (Array.isArray(list) ? list : [])
