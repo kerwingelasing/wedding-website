@@ -90,6 +90,7 @@ function render(c, deadline) {
 
   $('attire-text').textContent = c.attire;
   $('attire-note').textContent = c.attireNote;
+  $('attire-note').hidden = !String(c.attireNote || '').trim();
   $('swatches').innerHTML = c.swatches
     .filter((s) => isHex(s.hex))
     .map((s) => `<div class="sw"><i style="background:${s.hex}"></i>${esc(s.name)}</div>`)
