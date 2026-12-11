@@ -120,7 +120,9 @@ service cloud.firestore {
       let keys = ['couple', 'invitationLine', 'ceremonyStart', 'place', 'signoff', 'contact', 'story',
         'venues', 'program', 'principalSponsors', 'secondarySponsors', 'weddingParty',
         'attire', 'attireNote', 'swatches', 'gifts', 'faq', 'updatedAt'];
-      return d.keys().hasAll(keys) && d.keys().hasOnly(keys)
+      // attirePhotos (reference photos in Storage, src/attire-photos.js) came later, so it's optional.
+      return d.keys().hasAll(keys) && d.keys().hasOnly(keys.concat(['attirePhotos']))
+        && (!('attirePhotos' in d) || listOf(d.attirePhotos, 6))
         && d.couple is map
         && d.couple.first is string && d.couple.first.size() >= 1 && d.couple.first.size() <= 60
         && d.couple.second is string && d.couple.second.size() >= 1 && d.couple.second.size() <= 60

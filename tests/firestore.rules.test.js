@@ -259,6 +259,12 @@ describe('config/content (wedding details)', () => {
   test('admin cannot save a bad ceremony date', () => assertFails(setDoc(s(admin(), 'config', 'content'), details({ ceremonyStart: 'next Saturday' }))));
   test('admin cannot remove every venue', () => assertFails(setDoc(s(admin(), 'config', 'content'), details({ venues: [] }))));
   test('admin cannot add unknown fields', () => assertFails(setDoc(s(admin(), 'config', 'content'), details({ photos: [] }))));
+  test('admin can save attire photos', () => assertSucceeds(setDoc(s(admin(), 'config', 'content'), details({ attirePhotos: [{ url: 'https://firebasestorage.googleapis.com/x', path: 'sites/paolo-and-bea/attire/abc12345.jpg', caption: 'Ladies' }] }))));
+  test('details saved before attire photos existed still save', () => {
+    const { attirePhotos, ...older } = details();
+    return assertSucceeds(setDoc(s(admin(), 'config', 'content'), older));
+  });
+  test('at most 6 attire photos', () => assertFails(setDoc(s(admin(), 'config', 'content'), details({ attirePhotos: Array(7).fill({ url: 'https://firebasestorage.googleapis.com/x', path: 'sites/paolo-and-bea/attire/abc12345.jpg', caption: 'Ladies' }) }))));
   test('admin cannot leave out a field', () => {
     const { faq, ...partial } = details();
     return assertFails(setDoc(s(admin(), 'config', 'content'), partial));

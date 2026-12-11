@@ -3,6 +3,7 @@
 import { onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
 import { isHex, mergeContent } from './content.js';
 import { escapeHtml as esc } from './codes.js';
+import { discardPhotos, getPhotos, initPhotos, photosBusy, photosSaved, setPhotos } from './attire-photos.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -41,6 +42,7 @@ let unsub = null;
 
 export function initDetails(opts) {
   ({ contentRef, toast, friendlyError, onNames } = opts);
+  initPhotos({ slug: opts.slug, toast, friendlyError, onChange: () => setDirty(true) });
 
   for (const [key, def] of Object.entries(LISTS)) {
     const wrap = document.querySelector(`[data-list="${key}"]`);
@@ -53,6 +55,7 @@ export function initDetails(opts) {
   form.addEventListener('submit', save);
   $('d-reset').addEventListener('click', () => {
     if (confirm('Discard your changes and go back to the saved details?')) {
+      discardPhotos();
       fill(lastSaved);
       setDirty(false);
     }
@@ -107,6 +110,7 @@ function fill(c) {
   $('d-story').value = c.story.join('\n\n');
   $('d-attire').value = c.attire;
   $('d-attire-note').value = c.attireNote;
+  setPhotos(c.attirePhotos);
   $('d-gifts').value = c.gifts;
   for (const key of Object.keys(LISTS)) {
     const wrap = document.querySelector(`[data-list="${key}"]`);
@@ -187,11 +191,13 @@ function read() {
     ...lists,
     attire: val('d-attire'),
     attireNote: val('d-attire-note'),
+    attirePhotos: getPhotos(),
     gifts: val('d-gifts'),
   };
 }
 
 function problem(c) {
+  if (photosBusy()) return 'Wait for the photos to finish uploading, then save.';
   if (!c.couple.first || !c.couple.second) return 'Enter both names.';
   if (!c.couple.monogram) return 'Enter a monogram, like P & B.';
   if (!c.ceremonyStart || Number.isNaN(new Date(c.ceremonyStart).getTime())) return 'Choose the wedding date and time.';
@@ -216,6 +222,7 @@ async function save(e) {
       || c.ceremonyStart !== lastSaved.ceremonyStart || c.place !== lastSaved.place;
     await setDoc(contentRef(), { ...c, updatedAt: serverTimestamp() });
     setDirty(false);
+    photosSaved();
     toast(previewChanged
       ? 'Saved. Guests see it now; the shared-link preview and image update after the next deploy.'
       : 'Wedding details saved. Guests see them now.');

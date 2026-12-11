@@ -309,6 +309,13 @@
         <legend>Attire and gifts</legend>
         <label>What to wear<textarea id="d-attire" maxlength="2000" rows="4"></textarea></label>
         <label>Attire note<input id="d-attire-note" maxlength="200"></label>
+        <div class="ph-head">
+          <p class="small" style="margin:0">Reference photos <span class="muted" id="ph-count"></span></p>
+          <button class="btn ghost small" type="button" id="ph-add">Add photos</button>
+          <input type="file" id="ph-file" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        </div>
+        <p class="muted small" style="margin:0">Sample outfits or inspiration, so guests know what to wear. Photos upload right away; guests see them after you save.</p>
+        <div class="ph-grid" id="ph-list"></div>
         <p class="small" style="margin:0">Motif colors</p>
         <div class="list" data-list="swatches"></div>
         <label>Gifts<textarea id="d-gifts" maxlength="2000" rows="3"></textarea></label>

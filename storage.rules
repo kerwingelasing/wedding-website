@@ -1,0 +1,56 @@
+rules_version = '2';
+
+// Firebase Storage: attire reference photos, at sites/{slug}/attire/{file}.
+// Anyone can view them (they're shown on the guest site); only the site's admins can add or
+// remove them. Who is an admin is read from Firestore, the same way firestore.rules decides it:
+// keep ownerEmails() in step with firestore.rules and SUPERADMIN_EMAILS in src/sites.js.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function verifiedEmail() {
+      return signedIn() && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function ownerEmails() {
+      return ['kerwingelasing@gmail.com'];
+    }
+
+    function isSuper() {
+      return signedIn()
+        && ((verifiedEmail()
+             && (myEmail() in ownerEmails()
+                 || firestore.exists(/databases/(default)/documents/superadminEmails/$(myEmail()))))
+            || firestore.exists(/databases/(default)/documents/superadmins/$(request.auth.uid)));
+    }
+
+    function isSiteAdmin(slug) {
+      return isSuper()
+        || (verifiedEmail()
+            && firestore.exists(/databases/(default)/documents/sites/$(slug))
+            && myEmail() in firestore.get(/databases/(default)/documents/sites/$(slug)).data.adminEmails);
+    }
+
+    match /sites/{slug}/attire/{file} {
+      allow get: if true;
+      allow list: if isSiteAdmin(slug);
+      // Photos are shrunk in the browser before upload; 5 MB leaves room for a large PNG.
+      // New files only (no overwriting), into a site that exists.
+      allow create: if resource == null
+        && firestore.exists(/databases/(default)/documents/sites/$(slug))
+        && isSiteAdmin(slug)
+        && file.matches('^[A-Za-z0-9]{8,40}[.](jpg|png|webp)$')
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+      allow delete: if isSiteAdmin(slug);
+    }
+  }
+}

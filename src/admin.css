@@ -170,3 +170,15 @@ table.overview .bar i{display:block;height:100%;background:var(--ink);border-rad
 .chk input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--ink)}
 .chk > span{display:grid;gap:2px}
 .chk .muted.small{display:block}
+
+/* Attire reference photos */
+.ph-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ph-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ph-grid:empty{display:none}
+.ph{display:grid;gap:8px;align-content:start;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--surface)}
+.ph img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px}
+.ph-cap{font-size:14px;padding:8px 10px}
+.ph-acts{display:flex;gap:10px;flex-wrap:wrap}
+.ph.uploading{place-items:center;aspect-ratio:3/4.6}
+.ph-wait{display:grid;gap:8px;justify-items:center;text-align:center;font-size:13px;color:var(--muted);padding:8px}
+.ph-wait progress{width:100%;accent-color:var(--gold)}

@@ -242,3 +242,10 @@ body.no-site .intro,body.no-site nav,body.no-site #site,body.no-site footer{disp
 .nosite h1{font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(28px,7vw,44px);margin:0;line-height:1.15}
 .nosite p{max-width:34ch;margin:8px 0 0}
 .nosite-mark{color:var(--gold);font-size:22px;margin:0 0 10px}
+
+/* Attire reference photos (uploaded on the dashboard) */
+.attire-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin:4px 0 22px;text-align:center}
+.attire-photos figure{margin:0}
+.attire-photos a{display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--surface)}
+.attire-photos img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.attire-photos figcaption{font-size:14px;color:var(--muted);margin-top:6px}

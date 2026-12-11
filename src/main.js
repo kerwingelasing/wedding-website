@@ -94,6 +94,14 @@ function render(c, deadline) {
     .filter((s) => isHex(s.hex))
     .map((s) => `<div class="sw"><i style="background:${s.hex}"></i>${esc(s.name)}</div>`)
     .join('');
+  // Reference photos from the dashboard, shown only if they're on this project's Storage.
+  const photos = (Array.isArray(c.attirePhotos) ? c.attirePhotos : [])
+    .filter((p) => p && typeof p.url === 'string' && /^(https:\/\/firebasestorage\.googleapis\.com|http:\/\/127\.0\.0\.1:9199)\//.test(p.url))
+    .slice(0, 6);
+  $('attire-photos').hidden = !photos.length;
+  $('attire-photos').innerHTML = photos.map((p, i) => `<figure>
+      <a href="${esc(p.url)}" target="_blank" rel="noopener"><img src="${esc(p.url)}" alt="${esc(p.caption || `What to wear, example ${i + 1}`)}" loading="lazy" decoding="async"></a>
+      ${p.caption ? `<figcaption>${esc(p.caption)}</figcaption>` : ''}</figure>`).join('');
   $('gifts').textContent = c.gifts;
 
   $('faq-list').innerHTML = c.faq

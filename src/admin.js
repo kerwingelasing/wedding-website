@@ -107,7 +107,7 @@ function showNames(c) {
   document.title = `Guest dashboard · ${site.couple.first} and ${site.couple.second}'s Wedding`;
 }
 
-initDetails({ contentRef: () => sdoc('config', 'content'), toast, friendlyError, onNames: showNames });
+initDetails({ contentRef: () => sdoc('config', 'content'), slug: () => slug, toast, friendlyError, onNames: showNames });
 initSites({ db, toast, friendlyError });
 
 // ---------- Tabs ----------

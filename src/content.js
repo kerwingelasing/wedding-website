@@ -69,6 +69,8 @@ export const content = {
   attire:
     'Formal garden attire in our motif colors. Ladies in long or midi dresses, gentlemen in barong or a long-sleeved polo. The reception is on grass, so block heels will thank you later.',
   attireNote: 'Please leave white for the bride.',
+  // Reference photos uploaded on the dashboard: [{ url, path, caption }] (src/attire-photos.js)
+  attirePhotos: [],
   swatches: [
     { name: 'Sage', hex: '#8FA88F' },
     { name: 'Fern', hex: '#4F6F5B' },
