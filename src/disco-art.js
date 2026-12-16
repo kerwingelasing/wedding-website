@@ -95,6 +95,10 @@ const CLUSTERS = {
   v: [
     ['leaf', 20, 92, -74, 0.57], ['leaf', 92, 150, 70, 0.53], ['leaf', 16, 236, -66, 0.57], ['leaf', 94, 304, 64, 0.53],
     ['leaf', 18, 388, -70, 0.57], ['leaf', 92, 456, 66, 0.53], ['leaf', 20, 540, -60, 0.6],
+    // Fillers tucked behind the main blooms, in the gaps between them, so the column reads as one band
+    ['hibiscus', 30, 82, 0.5, 'peach'], ['hibiscus', 34, 154, 0.48, 'pink'], ['hibiscus', 28, 228, 0.5, 'blush'],
+    ['hibiscus', 34, 300, 0.48, 'peach'], ['hibiscus', 30, 374, 0.5, 'pink'], ['hibiscus', 34, 448, 0.48, 'peach'],
+    ['hibiscus', 30, 522, 0.5, 'pink'], ['hibiscus', 34, 598, 0.46, 'blush'],
     ['hibiscus', 52, 44, 0.62, 'pink'], ['lily', 60, 116, 0.62, 'blush'], ['hibiscus', 50, 190, 0.66, 'peach'],
     ['hibiscus', 62, 262, 0.56, 'pink'], ['lily', 50, 336, 0.66, 'gold'], ['hibiscus', 60, 410, 0.62, 'pink'],
     ['lily', 50, 484, 0.6, 'blush'], ['hibiscus', 58, 560, 0.66, 'peach'],
