@@ -158,7 +158,9 @@
 /* Phones: as full as the wide layout, with the text kept clear. The card gets more room at the top
    and sides, the flowers hug its edges, and the drinks move apart so blooms fit between them. */
 @media (max-width:520px){
-  [data-look="disco"] .hero-card{padding-top:clamp(100px,13svh,120px);padding-inline:clamp(32px,9.5vw,40px)}
+  /* Spacing shrinks on shorter screens so the drinks and bottom flowers show on the first screen */
+  [data-look="disco"] .hero{padding-top:clamp(36px,5.5svh,60px);padding-bottom:clamp(70px,10svh,96px)}
+  [data-look="disco"] .hero-card{padding-top:clamp(76px,11svh,112px);padding-bottom:clamp(44px,7svh,80px);padding-inline:clamp(32px,9.5vw,40px)}
   [data-look="disco"] .hero h1{font-size:clamp(36px,10.6vw,52px)}
   .hero .dz.tl{width:132px;left:-48px;top:-62px}
   .hero .dz.tr{width:104px;right:-54px;top:34%}
