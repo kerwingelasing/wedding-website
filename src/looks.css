@@ -187,13 +187,20 @@
 .door .dz.top{top:-2%}
 .door .dz.bottom{bottom:-2%}
 .door.left .dz.top,.door.left .dz.bottom{left:-12%}
-/* A flower column down each door's outer edge, sized to the door's width so it fits between the
-   corner clusters; the right door's is mirrored. The grapefruit and the cocktail sit just inside it. */
-.door .dz.side{width:clamp(84px,22vw,150px);height:auto;top:50%;translate:0 -50%}
-.door.left .dz.side{left:-2%}
-.door.right .dz.side{right:-2%;scale:-1 1}
-.door .dz.citrus{width:clamp(62px,14vw,112px);left:clamp(52px,14vw,110px);top:56%;z-index:1}
-.door .dz.sunrise{width:clamp(58px,12vw,100px);left:clamp(110px,30vw,230px);bottom:18%;z-index:1}
+/* A tidy frame: one unbroken flower column down each door's outer edge (two copies, one hanging from
+   the top and one flipped rising from the bottom, so any door height is covered), mirrored on the
+   right door. The corner clusters would pile onto it, so they're left out. One accent per door:
+   the grapefruit above the ribbon on the left, the cocktail below it on the right. */
+.door .dz.top,.door .dz.bottom{display:none}
+.door .dz.side,.door .dz.side2{width:clamp(84px,22vw,150px);height:auto}
+.door .dz.side{top:-1%}
+.door .dz.side2{bottom:-1%;scale:1 -1}
+.door.left .dz.side,.door.left .dz.side2{left:-2%}
+.door.right .dz.side,.door.right .dz.side2{right:-2%}
+.door.right .dz.side{scale:-1 1}
+.door.right .dz.side2{scale:-1 -1}
+.door .dz.citrus{width:clamp(62px,14vw,112px);left:clamp(70px,19vw,140px);top:26%;z-index:1}
+.door .dz.sunrise{width:clamp(60px,13vw,104px);right:clamp(74px,20vw,146px);bottom:24%;z-index:1}
 .door.right .dz.top,.door.right .dz.bottom{right:-12%}
 /* A hot pink satin bow to match */
 [data-look="disco"] .band{background:linear-gradient(180deg,#FFD3E4,#FF86B8 45%,#D93A78 100%)}
