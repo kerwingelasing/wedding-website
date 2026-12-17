@@ -161,6 +161,11 @@
   /* Spacing shrinks on shorter screens so the drinks and bottom flowers show on the first screen */
   [data-look="disco"] .hero{padding-top:clamp(56px,7.5svh,76px);padding-bottom:clamp(64px,9svh,90px)}
   [data-look="disco"] .hero-card{padding-top:clamp(70px,10svh,108px);padding-bottom:clamp(40px,6svh,76px);padding-inline:clamp(32px,9.5vw,40px)}
+  /* Tighter gaps around the divider and the countdown, so a long place name still leaves room for the
+     drinks row on the first screen */
+  [data-look="disco"] .hero-card .rule{margin:14px auto 10px}
+  [data-look="disco"] .hero-card .count{margin-block:14px 16px}
+  [data-look="disco"] .hero-card{padding-bottom:clamp(50px,7svh,80px)}
   [data-look="disco"] .hero h1{font-size:clamp(36px,10.6vw,52px)}
   /* A tidy frame on phones: matching flower columns down both sides (the right one mirrored), a row
      along the top to the mirror ball, and the drinks row along the bottom. The corner clusters would
