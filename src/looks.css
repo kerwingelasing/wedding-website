@@ -184,12 +184,16 @@
 .door.left .dz.ball{right:calc(var(--w) * -.5)}
 .door.right .dz.ball{left:calc(var(--w) * -.5)}
 .door .dz.top,.door .dz.bottom{width:clamp(140px,40vw,280px)}
-.door .dz.top{top:-4%}
-.door .dz.bottom{bottom:-4%}
+.door .dz.top{top:-2%}
+.door .dz.bottom{bottom:-2%}
 .door.left .dz.top,.door.left .dz.bottom{left:-12%}
-.door .dz.citrus{width:clamp(78px,17vw,140px);left:-4%;top:55%;z-index:1}
-.door .dz.sunrise{width:clamp(64px,14vw,120px);left:14%;bottom:3%;z-index:1}
-.door .dz.side{height:90%;width:auto;aspect-ratio:110/620;left:-3%;top:50%;translate:0 -50%}
+/* A flower column down each door's outer edge, sized to the door's width so it fits between the
+   corner clusters; the right door's is mirrored. The grapefruit and the cocktail sit just inside it. */
+.door .dz.side{width:clamp(84px,22vw,150px);height:auto;top:50%;translate:0 -50%}
+.door.left .dz.side{left:-2%}
+.door.right .dz.side{right:-2%;scale:-1 1}
+.door .dz.citrus{width:clamp(62px,14vw,112px);left:clamp(52px,14vw,110px);top:56%;z-index:1}
+.door .dz.sunrise{width:clamp(58px,12vw,100px);left:clamp(110px,30vw,230px);bottom:18%;z-index:1}
 .door.right .dz.top,.door.right .dz.bottom{right:-12%}
 /* A hot pink satin bow to match */
 [data-look="disco"] .band{background:linear-gradient(180deg,#FFD3E4,#FF86B8 45%,#D93A78 100%)}
