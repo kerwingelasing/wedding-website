@@ -222,33 +222,11 @@
   [data-look="disco"] .hero .dz:is(.side,.side2){left:-62px}
 }
 
-/* Doors: the marble spans both doors, the mirror ball splits down the seam, flowers in the outer corners */
+/* Doors: the marble spans both doors */
 :root[data-look="disco"] .face.front{background:var(--marble) 0 0/200% 100% no-repeat,var(--hot)}
 :root[data-look="disco"] .door.left .face.front{background-position:left top}
 :root[data-look="disco"] .door.right .face.front{background-position:right top}
-.door .dz{position:absolute}
-.door .dz.ball{--w:clamp(96px,26vw,170px);width:var(--w);top:calc(var(--w) * -.32)}
-.door.left .dz.ball{right:calc(var(--w) * -.5)}
-.door.right .dz.ball{left:calc(var(--w) * -.5)}
-.door .dz.top,.door .dz.bottom{width:clamp(140px,40vw,280px)}
-.door .dz.top{top:-2%}
-.door .dz.bottom{bottom:-2%}
-.door.left .dz.top,.door.left .dz.bottom{left:-12%}
-/* A tidy frame: one unbroken flower column down each door's outer edge (two copies, one hanging from
-   the top and one flipped rising from the bottom, so any door height is covered), mirrored on the
-   right door. The corner clusters would pile onto it, so they're left out. One accent per door:
-   the grapefruit above the ribbon on the left, the cocktail below it on the right. */
-.door .dz.top,.door .dz.bottom{display:none}
-.door .dz.side,.door .dz.side2{width:clamp(84px,22vw,150px);height:auto}
-.door .dz.side{top:-1%}
-.door .dz.side2{bottom:-1%;scale:1 -1}
-.door.left .dz.side,.door.left .dz.side2{left:-2%}
-.door.right .dz.side,.door.right .dz.side2{right:-2%}
-.door.right .dz.side{scale:-1 1}
-.door.right .dz.side2{scale:-1 -1}
-.door .dz.citrus{width:clamp(62px,14vw,112px);left:clamp(70px,19vw,140px);top:26%;z-index:1}
-.door .dz.sunrise{width:clamp(60px,13vw,104px);right:clamp(74px,20vw,146px);bottom:24%;z-index:1}
-.door.right .dz.top,.door.right .dz.bottom{right:-12%}
+/* Nothing else on the doors: just the marble and the bow */
 /* A hot pink satin bow to match */
 [data-look="disco"] .band{background:linear-gradient(180deg,#FFD3E4,#FF86B8 45%,#D93A78 100%)}
 [data-look="disco"] #satin stop:nth-child(1){stop-color:#FFE4EF}
