@@ -156,22 +156,23 @@
 .hero .dz.ball{--w:clamp(78px,20vw,140px);width:var(--w);right:14%;top:calc(var(--w) * -.97)}
 .hero .dz.colada{z-index:4;--w:clamp(40px,7.5vw,68px);width:var(--w);left:calc(clamp(44px,13%,130px) + clamp(68px,13vw,118px) - 6px);bottom:calc(var(--w) * -1)}
 .hero .dz.glass{--w:clamp(62px,15vw,104px);width:var(--w);left:50%;translate:-50% 0;bottom:calc(var(--w) * -.62)}
-/* Tablets and laptops: the same layout as phones, sized up for the bigger card. A flower column down
-   the left side, a row along the top to the mirror ball, the bottom flowers in the left corner, the
-   three drinks in a bunch, and a clean right side. */
+/* Tablets and laptops: a scaled-up copy of the phone card. The card gets the phone's proportions and
+   every piece of art is sized in card widths (cqw), measured from the phone layout below (a 381px card),
+   so the flowers, ball and drinks sit exactly as they do on a phone. */
 @media (min-width:521px){
+  [data-look="disco"] .hero-card{container-type:inline-size;width:min(100%,560px);padding:104px 58px 76px}
+  [data-look="disco"] .hero h1{font-size:min(11.4cqw,64px)}
   [data-look="disco"] .hero .dz:is(.tl,.tr,.bl,.br,.row-mid){display:none}
-  [data-look="disco"] .hero .dz:is(.side,.side2){display:block;--sw:clamp(92px,10vw,124px);width:var(--sw);height:auto;aspect-ratio:auto;left:calc(var(--sw) * -.72)}
-  [data-look="disco"] .hero .dz.side{top:calc(var(--sw) * -.25);translate:none}
-  [data-look="disco"] .hero .dz.side2{bottom:8px;scale:1 -1}
-  [data-look="disco"] .hero .dz.citrus{--cw:clamp(90px,10vw,124px);width:var(--cw);left:calc(var(--cw) * -.5)}
-  [data-look="disco"] .hero .dz.row-top{width:clamp(220px,42%,300px);left:0;top:8px}
-  [data-look="disco"] .hero .dz.row-bottom{width:clamp(210px,42%,300px);left:-14px}
-  /* The drinks start right where the bottom flowers end */
-  [data-look="disco"] .hero .dz:is(.sunrise,.colada,.glass){--x:calc(clamp(210px,42%,300px) - 44px)}
-  [data-look="disco"] .hero .dz.sunrise{--w:96px;left:var(--x)}
-  [data-look="disco"] .hero .dz.colada{z-index:5;--w:76px;left:calc(var(--x) + 56px);bottom:calc(var(--w) * -.9)}
-  [data-look="disco"] .hero .dz.glass{--w:92px;left:calc(var(--x) + 150px)}
+  [data-look="disco"] .hero .dz:is(.side,.side2){display:block;width:20.5cqw;height:auto;aspect-ratio:auto;left:-12cqw;translate:none}
+  [data-look="disco"] .hero .dz.side{top:-5.2cqw}
+  [data-look="disco"] .hero .dz.side2{bottom:1.6cqw;scale:1 -1}
+  [data-look="disco"] .hero .dz.citrus{width:20.5cqw;left:-10.5cqw}
+  [data-look="disco"] .hero .dz.row-top{width:52%;left:1.6cqw;top:3.7cqw}
+  [data-look="disco"] .hero .dz.row-bottom{width:44%;left:-2.6cqw}
+  [data-look="disco"] .hero .dz.ball{--w:21.8cqw}
+  [data-look="disco"] .hero .dz.sunrise{--w:17.3cqw;left:calc(50% - 4.2cqw)}
+  [data-look="disco"] .hero .dz.colada{z-index:5;--w:13.6cqw;left:calc(50% + 5.8cqw);bottom:calc(var(--w) * -.9)}
+  [data-look="disco"] .hero .dz.glass{--w:16.3cqw;left:calc(50% + 22.6cqw)}
 }
 /* Phones: as full as the wide layout, with the text kept clear. The card gets more room at the top
    and sides, the flowers hug its edges, and the drinks move apart so blooms fit between them. */
