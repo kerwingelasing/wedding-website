@@ -184,7 +184,10 @@
    and sides, the flowers hug its edges, and the drinks move apart so blooms fit between them. */
 @media (max-width:520px){
   /* Spacing shrinks on shorter screens so the drinks and bottom flowers show on the first screen */
-  [data-look="disco"] .hero{padding-top:clamp(56px,7.5svh,76px);padding-bottom:clamp(64px,9svh,90px)}
+  /* The card fills the screen under the menu: the top flowers sit just below it and the bottom
+     flowers and drinks reach the bottom edge, with no bare marble above or below */
+  [data-look="disco"] .hero{padding-top:30px;padding-bottom:44px}
+  [data-look="disco"] .hero-card{min-height:calc(100svh - 56px - 74px)}
   [data-look="disco"] .hero-card{padding-top:clamp(70px,10svh,108px);padding-bottom:clamp(40px,6svh,76px);padding-inline:clamp(32px,9.5vw,40px)}
   /* Tighter gaps around the divider and the countdown, so a long place name still leaves room for the
      drinks row on the first screen */
