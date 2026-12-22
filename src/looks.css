@@ -181,9 +181,10 @@
   /* Bottom row: the flowers start in the left corner where the column ends, then the two drinks */
   .hero .dz.row-bottom{width:clamp(150px,44%,200px);left:-10px}
   [data-look="disco"] .hero .dz.row-mid{display:none}
-  .hero .dz.sunrise{--w:66px;left:calc(50% - 22px)}
-  .hero .dz.colada{--w:44px;left:calc(50% + 38px)}
-  .hero .dz.glass{left:calc(50% + 104px)}
+  /* The three drinks overlap like a bunch: the tall creamy glass in front, the others tucked behind it */
+  .hero .dz.sunrise{--w:66px;left:calc(50% - 16px)}
+  .hero .dz.colada{z-index:5;--w:52px;left:calc(50% + 22px);bottom:calc(var(--w) * -.9)}
+  .hero .dz.glass{left:calc(50% + 86px)}
 }
 /* Narrow phones: the side columns sit a little further out so long names stay clear of the leaves */
 @media (max-width:400px){
