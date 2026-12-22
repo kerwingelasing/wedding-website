@@ -177,9 +177,11 @@
   [data-look="disco"] .hero .dz.side2{display:block;height:auto;width:78px;left:-46px;bottom:40px;scale:1 -1}
   .hero .dz.citrus{width:78px;left:-40px}
   .hero .dz.row-top{width:clamp(160px,52%,215px);left:6px;top:14px}
-  .hero .dz.sunrise{--w:66px;left:4px}
-  .hero .dz.row-mid{width:76px;left:calc(50% - 31px - 70px)}
-  .hero .dz.row-bottom{width:clamp(150px,44%,200px);left:calc(50% + 22px)}
+  /* Bottom row: the flowers start in the left corner where the column ends, then the two drinks */
+  .hero .dz.row-bottom{width:clamp(150px,44%,200px);left:-10px}
+  [data-look="disco"] .hero .dz.row-mid{display:none}
+  .hero .dz.sunrise{--w:66px;left:calc(50% - 22px)}
+  .hero .dz.glass{left:calc(50% + 76px)}
 }
 /* Narrow phones: the side columns sit a little further out so long names stay clear of the leaves */
 @media (max-width:400px){
