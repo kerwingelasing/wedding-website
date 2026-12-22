@@ -132,31 +132,24 @@
 [data-look="disco"] .hero{background:var(--marble) center/cover no-repeat,var(--hot);padding:clamp(52px,8svh,84px) 18px clamp(64px,9svh,100px)}
 [data-look="disco"] .hero::after{display:none}
 [data-look="disco"] .hero-card{width:min(100%,720px);min-height:min(74svh,720px);display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:clamp(76px,10svh,104px) clamp(16px,5vw,44px) clamp(86px,11svh,116px);border-radius:4px;
+  padding:clamp(76px,10svh,104px) clamp(16px,5vw,44px) clamp(86px,11svh,116px);
+  /* An arch on top, like a printed invitation */
+  border-radius:50% 50% 6px 6px / clamp(120px,26vw,250px) clamp(120px,26vw,250px) 6px 6px;
   background:var(--card);box-shadow:0 24px 60px var(--card-shadow),inset 0 0 0 1px var(--card-edge)}
 [data-look="disco"] .hero h1{font-size:clamp(44px,min(9.5vw,12svh),96px)}
 [data-look="disco"] .count div{background:color-mix(in srgb,var(--surface) 45%,transparent)}
 .hero .dz{position:absolute;z-index:3}
-.hero .dz.tl{width:clamp(118px,32vw,230px);left:clamp(-72px,-9vw,-34px);top:clamp(-74px,-9vw,-40px)}
-.hero .dz.tr{width:clamp(110px,24vw,180px);right:clamp(-80px,-9vw,-44px);top:30%}
-.hero .dz.bl{width:clamp(112px,30vw,220px);left:clamp(-70px,-9vw,-34px);bottom:clamp(-60px,-7vw,-30px)}
-.hero .dz.br{width:clamp(112px,30vw,220px);right:clamp(-70px,-9vw,-34px);bottom:clamp(-60px,-7vw,-30px)}
-/* A cascade of flowers down the card's left edge, between the corner clusters */
-.hero .dz.side{height:80%;width:auto;aspect-ratio:110/620;left:clamp(-40px,-3.6vw,-20px);top:50%;translate:0 -50%}
-/* A second column, for phones only (see below) */
-.hero .dz.side2,.hero .dz.rside,.hero .dz.rside2{display:none}
-/* Rows of flowers along the top edge (toward the mirror ball) and the bottom edge (around the drinks) */
-.hero .dz.row-top{width:clamp(150px,34%,300px);left:clamp(70px,20%,190px);top:0;translate:0 -50%}
-.hero .dz.row-bottom{width:clamp(140px,28%,260px);left:calc(50% + clamp(44px,8vw,80px));bottom:0;translate:0 50%}
-/* Between the two drinks, where there's room */
-.hero .dz.row-mid{width:18%;left:27%;bottom:0;translate:0 50%}
-/* A grapefruit slice in the flower column, and a sunrise cocktail at the bottom left */
-.hero .dz.citrus{z-index:4;width:clamp(70px,12vw,124px);left:clamp(-54px,-4.4vw,-30px);top:57%}
-.hero .dz.sunrise{z-index:4;--w:clamp(68px,13vw,118px);width:var(--w);left:clamp(44px,13%,130px);bottom:calc(var(--w) * -.5)}
-.hero .dz.ball{--w:clamp(78px,20vw,140px);width:var(--w);right:14%;top:calc(var(--w) * -.97)}
-.hero .dz.glass{--w:clamp(62px,15vw,104px);width:var(--w);left:50%;translate:-50% 0;bottom:calc(var(--w) * -.62)}
-/* Phones: as full as the wide layout, with the text kept clear. The card gets more room at the top
-   and sides, the flowers hug its edges, and the drinks move apart so blooms fit between them. */
+/* Laid out like a printed invitation: flowers and a big grapefruit slice down the card's left edge,
+   the mirror ball hanging over the arch, cocktails at the bottom left and a pile of citrus slices at
+   the bottom right. The right side stays clean. The flower column is drawn twice, one hanging from the
+   top and one flipped rising from the bottom, so it runs unbroken down a card of any height. */
+.hero .dz:is(.side,.side2){--sw:clamp(78px,11vw,150px);width:var(--sw);height:auto;left:calc(var(--sw) * -.8)}
+.hero .dz.side{top:clamp(-40px,-3vw,-20px)}
+.hero .dz.side2{bottom:clamp(40px,6vw,80px);scale:1 -1}
+.hero .dz.citrus{z-index:4;--cw:clamp(96px,15vw,170px);width:var(--cw);left:calc(var(--cw) * -.72);top:28%}
+.hero .dz.ball{--w:clamp(78px,15vw,130px);width:var(--w);left:50%;translate:-50% 0;top:calc(var(--w) * -1.05)}
+.hero .dz.drinks{z-index:4;--w:clamp(180px,32vw,330px);width:var(--w);left:clamp(-34px,-3vw,-12px);bottom:calc(var(--w) * -.34)}
+.hero .dz.pile{z-index:4;--w:clamp(124px,21vw,230px);width:var(--w);right:clamp(-44px,-4vw,-20px);bottom:calc(var(--w) * -.38)}
 @media (max-width:520px){
   /* Spacing shrinks on shorter screens so the drinks and bottom flowers show on the first screen */
   [data-look="disco"] .hero{padding-top:clamp(56px,7.5svh,76px);padding-bottom:clamp(64px,9svh,90px)}
@@ -165,37 +158,23 @@
      drinks row on the first screen */
   [data-look="disco"] .hero-card .rule{margin:14px auto 10px}
   [data-look="disco"] .hero-card .count{margin-block:14px 16px}
-  [data-look="disco"] .hero-card{padding-bottom:clamp(50px,7svh,80px)}
   [data-look="disco"] .hero h1{font-size:clamp(36px,10.6vw,52px)}
-  /* A tidy frame on phones: matching flower columns down both sides (the right one mirrored), a row
-     along the top to the mirror ball, and the drinks row along the bottom. The corner clusters would
-     pile onto the columns and reach the text, so they're left out here. */
-  [data-look="disco"] .hero .dz:is(.tl,.tr,.bl,.br){display:none}
-  [data-look="disco"] .hero .dz:is(.rside,.rside2){display:block;height:auto;width:78px;right:-46px}
-  .hero .dz.rside{top:70px;scale:-1 1}
-  .hero .dz.rside2{bottom:40px;scale:-1 -1}
-  /* The card is taller than one column here: one hangs from the top flowers, a second rises from
-     the bottom ones, and they overlap in the middle so there's no gap */
-  .hero .dz.side{height:auto;width:78px;left:-46px;top:-20px;translate:none}
-  [data-look="disco"] .hero .dz.side2{display:block;height:auto;width:78px;left:-46px;bottom:40px;scale:1 -1}
-  .hero .dz.citrus{width:78px;left:-40px}
-  .hero .dz.row-top{width:clamp(160px,52%,215px);left:6px;top:14px}
-  .hero .dz.sunrise{--w:66px;left:4px}
-  .hero .dz.row-mid{width:76px;left:calc(50% - 31px - 70px)}
-  .hero .dz.row-bottom{width:clamp(150px,44%,200px);left:calc(50% + 22px)}
+  [data-look="disco"] .hero-card{padding-bottom:clamp(64px,9svh,90px)}
+  .hero .dz:is(.side,.side2){width:78px;left:-46px}
+  .hero .dz.side{top:-20px}
+  .hero .dz.side2{bottom:40px}
+  .hero .dz.citrus{width:92px;left:-46px}
 }
-/* Narrow phones: the side columns sit a little further out so long names stay clear of the leaves */
+/* Narrow phones: the flower column sits a little further out so long names stay clear of the leaves */
 @media (max-width:400px){
   [data-look="disco"] .hero .dz:is(.side,.side2){left:-54px}
-  [data-look="disco"] .hero .dz:is(.rside,.rside2){right:-54px}
   [data-look="disco"] .hero h1{font-size:clamp(34px,10.2vw,52px)}
 }
 @media (max-width:370px){
   [data-look="disco"] .hero .dz:is(.side,.side2){left:-62px}
-  [data-look="disco"] .hero .dz:is(.rside,.rside2){right:-62px}
 }
 
-/* Doors: the marble spans both doors, the mirror ball splits down the seam, flowers in the outer corners */
+/* Doors: the marble spans both doors and the mirror ball splits down the seam */
 :root[data-look="disco"] .face.front{background:var(--marble) 0 0/200% 100% no-repeat,var(--hot)}
 :root[data-look="disco"] .door.left .face.front{background-position:left top}
 :root[data-look="disco"] .door.right .face.front{background-position:right top}
@@ -203,25 +182,14 @@
 .door .dz.ball{--w:clamp(96px,26vw,170px);width:var(--w);top:calc(var(--w) * -.32)}
 .door.left .dz.ball{right:calc(var(--w) * -.5)}
 .door.right .dz.ball{left:calc(var(--w) * -.5)}
-.door .dz.top,.door .dz.bottom{width:clamp(140px,40vw,280px)}
-.door .dz.top{top:-2%}
-.door .dz.bottom{bottom:-2%}
-.door.left .dz.top,.door.left .dz.bottom{left:-12%}
-/* A tidy frame: one unbroken flower column down each door's outer edge (two copies, one hanging from
-   the top and one flipped rising from the bottom, so any door height is covered), mirrored on the
-   right door. The corner clusters would pile onto it, so they're left out. One accent per door:
-   the grapefruit above the ribbon on the left, the cocktail below it on the right. */
-.door .dz.top,.door .dz.bottom{display:none}
-.door .dz.side,.door .dz.side2{width:clamp(84px,22vw,150px);height:auto}
+/* The same layout as the card: flowers and the grapefruit down the left door's outer edge, the
+   cocktails at its foot, and the citrus pile at the foot of the right door, whose face stays clean */
+.door .dz:is(.side,.side2){width:clamp(84px,22vw,150px);height:auto;left:-2%}
 .door .dz.side{top:-1%}
 .door .dz.side2{bottom:-1%;scale:1 -1}
-.door.left .dz.side,.door.left .dz.side2{left:-2%}
-.door.right .dz.side,.door.right .dz.side2{right:-2%}
-.door.right .dz.side{scale:-1 1}
-.door.right .dz.side2{scale:-1 -1}
-.door .dz.citrus{width:clamp(62px,14vw,112px);left:clamp(70px,19vw,140px);top:26%;z-index:1}
-.door .dz.sunrise{width:clamp(60px,13vw,104px);right:clamp(74px,20vw,146px);bottom:24%;z-index:1}
-.door.right .dz.top,.door.right .dz.bottom{right:-12%}
+.door .dz.citrus{width:clamp(84px,20vw,160px);left:clamp(-40px,-5vw,-24px);top:28%;z-index:1}
+.door .dz.drinks{width:clamp(130px,30vw,340px);left:-2%;bottom:3%;z-index:1}
+.door .dz.pile{width:clamp(124px,30vw,240px);right:-4%;bottom:2%;z-index:1}
 /* A hot pink satin bow to match */
 [data-look="disco"] .band{background:linear-gradient(180deg,#FFD3E4,#FF86B8 45%,#D93A78 100%)}
 [data-look="disco"] #satin stop:nth-child(1){stop-color:#FFE4EF}
