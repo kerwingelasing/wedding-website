@@ -168,6 +168,8 @@
   /* The two columns would overlap for most of their height on this taller card and look crowded, so
      the lower one shows only its bottom part and tucks behind the upper one */
   [data-look="disco"] .hero .dz.side{z-index:4}
+  /* Only the main blooms: the fillers behind them just look crowded at this size */
+  [data-look="disco"] .hero .dz .filler{display:none}
   [data-look="disco"] .hero .dz.side2{bottom:1.6cqw;scale:1 -1;clip-path:inset(-10% -60% 44% -60%)}
   [data-look="disco"] .hero .dz.citrus{z-index:5}
   [data-look="disco"] .hero .dz.citrus{width:20.5cqw;left:-10.5cqw}

@@ -96,9 +96,10 @@ const CLUSTERS = {
     ['leaf', 20, 92, -74, 0.57], ['leaf', 92, 150, 70, 0.53], ['leaf', 16, 236, -66, 0.57], ['leaf', 94, 304, 64, 0.53],
     ['leaf', 18, 388, -70, 0.57], ['leaf', 92, 456, 66, 0.53], ['leaf', 20, 540, -60, 0.6],
     // Fillers tucked behind the main blooms, in the gaps between them, so the column reads as one band
-    ['hibiscus', 30, 82, 0.5, 'peach'], ['hibiscus', 34, 154, 0.48, 'pink'], ['hibiscus', 28, 228, 0.5, 'blush'],
-    ['hibiscus', 34, 300, 0.48, 'peach'], ['hibiscus', 30, 374, 0.5, 'pink'], ['hibiscus', 34, 448, 0.48, 'peach'],
-    ['hibiscus', 30, 522, 0.5, 'pink'], ['hibiscus', 34, 598, 0.46, 'blush'],
+    // (marked 'filler' so bigger screens, where the column has room, can hide them)
+    ['hibiscus', 30, 82, 0.5, 'peach', 'filler'], ['hibiscus', 34, 154, 0.48, 'pink', 'filler'], ['hibiscus', 28, 228, 0.5, 'blush', 'filler'],
+    ['hibiscus', 34, 300, 0.48, 'peach', 'filler'], ['hibiscus', 30, 374, 0.5, 'pink', 'filler'], ['hibiscus', 34, 448, 0.48, 'peach', 'filler'],
+    ['hibiscus', 30, 522, 0.5, 'pink', 'filler'], ['hibiscus', 34, 598, 0.46, 'blush', 'filler'],
     ['hibiscus', 52, 44, 0.62, 'pink'], ['lily', 60, 116, 0.62, 'blush'], ['hibiscus', 50, 190, 0.66, 'peach'],
     ['hibiscus', 62, 262, 0.56, 'pink'], ['lily', 50, 336, 0.66, 'gold'], ['hibiscus', 60, 410, 0.62, 'pink'],
     ['lily', 50, 484, 0.6, 'blush'], ['hibiscus', 58, 560, 0.66, 'peach'],
@@ -110,7 +111,7 @@ export function flowersSvg(kind = 'a', { standalone = false } = {}) {
   const rand = rnd(kind.charCodeAt(0) * 977 + 13);
   const p = `dz${uid++}`;
   let defs = '', body = '';
-  CLUSTERS[kind].forEach(([type, x, y, s, extra], i) => {
+  CLUSTERS[kind].forEach(([type, x, y, s, extra, role], i) => {
     // Leaves: [type, x, y, angle, scale]
     if (type === 'leaf') {
       body += leaf(x, y, s, extra, i % 2 ? '#8BC34A' : '#6FA83A');
@@ -119,7 +120,7 @@ export function flowersSvg(kind = 'a', { standalone = false } = {}) {
     const pal = PALETTES[extra];
     const id = `${p}g${i}`;
     defs += gradient(id, pal);
-    body += `<g transform="translate(${x} ${y}) scale(${s})">${type === 'lily' ? lily(id, pal, rand) : hibiscus(id, pal, rand)}</g>`;
+    body += `<g${role ? ` class="${role}"` : ''} transform="translate(${x} ${y}) scale(${s})">${type === 'lily' ? lily(id, pal, rand) : hibiscus(id, pal, rand)}</g>`;
   });
   const inner = `<defs>${defs}<filter id="${p}w" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>
     <g filter="url(#${p}w)" class="dz-art">${body}</g>`;
