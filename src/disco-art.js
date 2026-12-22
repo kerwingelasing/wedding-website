@@ -160,25 +160,46 @@ export function ballSvg({ standalone = false } = {}) {
   return standalone ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 170">${inner}</svg>` : inner;
 }
 
-// A coupe with a pink drink and a lime wheel. viewBox 0 0 120 160.
+// A pink martini with a paper umbrella and a pineapple wedge on the rim. viewBox 0 0 120 160.
 export function glassSvg({ standalone = false } = {}) {
   const p = `dz${uid++}`;
-  let segs = '';
-  for (let i = 0; i < 8; i++) {
-    const a = (i * 45 * Math.PI) / 180;
-    segs += `<path d="M96 24 L${(96 + Math.cos(a) * 11).toFixed(1)} ${(24 + Math.sin(a) * 11).toFixed(1)}" stroke="#F4FBE5" stroke-width="1.2"/>`;
+  let ribs = '';
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI + (i * Math.PI) / 5;
+    ribs += `<path d="M88 26 L${(88 + Math.cos(a) * 26).toFixed(1)} ${(26 + Math.sin(a) * 26).toFixed(1)}" stroke="#fff" stroke-opacity=".75" stroke-width="1.2"/>`;
   }
-  const inner = `<defs><linearGradient id="${p}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8C96"/><stop offset="1" stop-color="#E8506A"/></linearGradient></defs>
-    <path d="M10 34 Q 60 104 110 34 Z" fill="#fff" fill-opacity=".35" stroke="#9AA5B1" stroke-opacity=".8" stroke-width="1.5"/>
-    <path d="M16 42 Q 60 98 104 42 Z" fill="url(#${p}d)"/>
-    <ellipse cx="60" cy="42" rx="44" ry="6" fill="#FFB1B9"/>
-    <path d="M20 46 Q 34 66 50 74" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <ellipse cx="60" cy="34" rx="50" ry="7" fill="none" stroke="#9AA5B1" stroke-opacity=".7" stroke-width="1.5"/>
-    <path d="M57 78 L57 142 L63 142 L63 78 Z" fill="#fff" fill-opacity=".55" stroke="#9AA5B1" stroke-opacity=".8" stroke-width="1.2"/>
-    <ellipse cx="60" cy="146" rx="30" ry="6" fill="#fff" fill-opacity=".55" stroke="#9AA5B1" stroke-opacity=".8" stroke-width="1.4"/>
-    <circle cx="96" cy="24" r="16" fill="#9CCC3C"/><circle cx="96" cy="24" r="13" fill="#D4EC8A"/>${segs}
-    <circle cx="96" cy="24" r="16" fill="none" stroke="#5E9A2A" stroke-width="1.6"/>`;
+  const inner = `<defs><linearGradient id="${p}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9DB0"/><stop offset="1" stop-color="#E8467A"/></linearGradient></defs>
+    <path d="M86 26 L70 62" stroke="#C98A4B" stroke-width="2" stroke-linecap="round"/>
+    <g transform="rotate(22 88 26)"><path d="M62 26 A26 26 0 0 1 114 26 Z" fill="#F25C8A"/>
+      <path d="M62 26 A26 26 0 0 1 75 3.5 L88 26 Z M88 26 L101 3.5 A26 26 0 0 1 114 26 Z" fill="#FFB3CB"/>${ribs}
+      <path d="M62 26 Q 70 30 75 26 Q 81 30 88 26 Q 95 30 101 26 Q 107 30 114 26" stroke="#D63D6E" stroke-width="1.4" fill="none"/></g>
+    <path d="M10 42 L110 42 L60 98 Z" fill="#fff" fill-opacity=".3" stroke="#9AA5B1" stroke-opacity=".8" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M18 50 L102 50 L60 94 Z" fill="url(#${p}d)"/>
+    <ellipse cx="60" cy="50" rx="42" ry="4.5" fill="#FFC2CF"/>
+    <path d="M24 54 L50 82" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="60" cy="42" rx="50" ry="5" fill="none" stroke="#9AA5B1" stroke-opacity=".7" stroke-width="1.4"/>
+    <path d="M57 96 L57 146 L63 146 L63 96 Z" fill="#fff" fill-opacity=".55" stroke="#9AA5B1" stroke-opacity=".8" stroke-width="1.2"/>
+    <ellipse cx="60" cy="149" rx="28" ry="5.5" fill="#fff" fill-opacity=".55" stroke="#9AA5B1" stroke-opacity=".8" stroke-width="1.4"/>
+    <g transform="rotate(-14 22 40)"><path d="M4 30 L40 30 L22 56 Z" fill="#FFD84A"/><path d="M4 30 L40 30 L38 25 L6 25 Z" fill="#8DB33A"/>
+      <path d="M12 34 L22 50 M22 32 L22 50 M32 34 L22 50" stroke="#F2B420" stroke-width="1.2"/></g>`;
   return standalone ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160">${inner}</svg>` : inner;
+}
+
+// A tall curvy glass with a creamy drink and a pink straw. viewBox 0 0 80 160.
+export function coladaSvg({ standalone = false } = {}) {
+  const p = `dz${uid++}`;
+  const bowl = 'M14 30 C14 60 26 72 24 86 C22 100 14 110 22 122 C28 130 52 130 58 122 C66 110 58 100 56 86 C54 72 66 60 66 30 Z';
+  const inner = `<defs><linearGradient id="${p}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFBEF"/><stop offset="1" stop-color="#F8DFA6"/></linearGradient>
+      <clipPath id="${p}c"><path d="${bowl}"/></clipPath></defs>
+    <path d="M47 44 L64 4" stroke="#F25C8A" stroke-width="4" stroke-linecap="round"/>
+    <path d="${bowl}" fill="#fff" fill-opacity=".3"/>
+    <g clip-path="url(#${p}c)"><rect x="0" y="40" width="80" height="100" fill="url(#${p}d)"/></g>
+    <path d="M16 40 Q22 33 30 38 Q36 31 42 37 Q50 31 56 38 Q62 34 64 40 Z" fill="#FFFDF6"/>
+    <path d="${bowl}" fill="none" stroke="#9AA5B1" stroke-opacity=".8" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M20 46 C22 64 30 76 28 90" stroke="#fff" stroke-opacity=".7" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M37 128 L37 146 L43 146 L43 128 Z" fill="#fff" fill-opacity=".55" stroke="#9AA5B1" stroke-opacity=".8" stroke-width="1.2"/>
+    <ellipse cx="40" cy="149" rx="21" ry="4.5" fill="#fff" fill-opacity=".55" stroke="#9AA5B1" stroke-opacity=".8" stroke-width="1.3"/>`;
+  return standalone ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 160">${inner}</svg>` : inner;
 }
 
 // Wedges of a citrus wheel centered on cx,cy: rind, pith, juicy segments. Shared by the slice and
@@ -212,23 +233,25 @@ export function citrusSvg({ standalone = false } = {}) {
   return standalone ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">${inner}</svg>` : inner;
 }
 
-// A sunrise cocktail: rocks glass, yellow to red, ice, an orange wheel and a cherry. viewBox 0 0 130 150.
+// A stemmed glass with a peach drink over ice, an orange slice and a cherry. viewBox 0 0 130 150.
 export function sunriseSvg({ standalone = false } = {}) {
   const p = `dz${uid++}`;
-  const ice = [[40, 70, -8], [66, 64, 10], [52, 90, 4], [78, 92, -12]]
-    .map(([x, y, a]) => `<rect x="${x}" y="${y}" width="20" height="18" rx="4" transform="rotate(${a} ${x + 10} ${y + 9})" fill="#fff" fill-opacity=".28" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>`).join('');
+  const bowl = 'M28 40 L102 40 C104 78 90 102 65 104 C40 102 26 78 28 40 Z';
+  const ice = [[38, 56, -8], [62, 52, 10], [48, 74, 4], [72, 74, -12]]
+    .map(([x, y, a]) => `<rect x="${x}" y="${y}" width="20" height="18" rx="4" transform="rotate(${a} ${x + 10} ${y + 9})" fill="#fff" fill-opacity=".3" stroke="#fff" stroke-opacity=".6" stroke-width="1"/>`).join('');
   const inner = `<defs>
-      <linearGradient id="${p}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD54A"/><stop offset=".55" stop-color="#FF9A3C"/><stop offset="1" stop-color="#E8384F"/></linearGradient>
-      <clipPath id="${p}c"><path d="M30 64 L104 64 L99 138 L35 138 Z"/></clipPath></defs>
-    <path d="M26 50 L108 50 L102 142 L32 142 Z" fill="#fff" fill-opacity=".3"/>
-    <path d="M30 64 L104 64 L99 138 L35 138 Z" fill="url(#${p}d)"/>
-    <g clip-path="url(#${p}c)">${ice}</g>
-    <path d="M32 132 L102 132 L102 142 L32 142 Z" fill="#fff" fill-opacity=".35"/>
-    <path d="M26 50 L108 50 L102 142 L32 142 Z" fill="none" stroke="#9AA5B1" stroke-opacity=".8" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M36 58 L40 128" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
-    <ellipse cx="67" cy="50" rx="41" ry="4" fill="none" stroke="#9AA5B1" stroke-opacity=".7" stroke-width="1.4"/>
-    <g transform="rotate(-18 34 46)">${citrusWheel(`${p}o`, 34, 46, 22, { rind: '#F7A21B', flesh: ['#FFC24A', '#FF8F1F'], pith: '#FFF0C9', n: 8 })}</g>
-    <path d="M60 40 Q 66 18 82 10" stroke="#5E8A2A" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <circle cx="58" cy="44" r="9" fill="#D7193F"/><circle cx="55" cy="41" r="2.6" fill="#fff" fill-opacity=".7"/>`;
+      <linearGradient id="${p}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3B3"/><stop offset=".5" stop-color="#FFB36E"/><stop offset="1" stop-color="#F2804A"/></linearGradient>
+      <clipPath id="${p}c"><path d="${bowl}"/></clipPath></defs>
+    <path d="${bowl}" fill="#fff" fill-opacity=".3"/>
+    <g clip-path="url(#${p}c)"><rect x="0" y="50" width="130" height="60" fill="url(#${p}d)"/>${ice}</g>
+    <path d="${bowl}" fill="none" stroke="#9AA5B1" stroke-opacity=".8" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M34 50 C34 70 40 86 50 94" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="65" cy="40" rx="37" ry="4" fill="none" stroke="#9AA5B1" stroke-opacity=".7" stroke-width="1.4"/>
+    <path d="M62 104 L62 140 L68 140 L68 104 Z" fill="#fff" fill-opacity=".55" stroke="#9AA5B1" stroke-opacity=".8" stroke-width="1.2"/>
+    <ellipse cx="65" cy="143" rx="27" ry="5" fill="#fff" fill-opacity=".55" stroke="#9AA5B1" stroke-opacity=".8" stroke-width="1.4"/>
+    <g transform="rotate(-18 34 38)">${citrusWheel(`${p}o`, 34, 38, 20, { rind: '#F7A21B', flesh: ['#FFC24A', '#FF8F1F'], pith: '#FFF0C9', n: 8 })}</g>
+    <path d="M62 32 Q 68 12 84 6" stroke="#5E8A2A" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <circle cx="60" cy="36" r="9" fill="#D7193F"/><circle cx="57" cy="33" r="2.6" fill="#fff" fill-opacity=".7"/>`;
   return standalone ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 130 150">${inner}</svg>` : inner;
 }
+

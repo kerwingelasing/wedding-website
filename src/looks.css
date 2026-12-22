@@ -154,6 +154,7 @@
 .hero .dz.citrus{z-index:4;width:clamp(70px,12vw,124px);left:clamp(-54px,-4.4vw,-30px);top:57%}
 .hero .dz.sunrise{z-index:4;--w:clamp(68px,13vw,118px);width:var(--w);left:clamp(44px,13%,130px);bottom:calc(var(--w) * -.5)}
 .hero .dz.ball{--w:clamp(78px,20vw,140px);width:var(--w);right:14%;top:calc(var(--w) * -.97)}
+.hero .dz.colada{z-index:4;--w:clamp(40px,7.5vw,68px);width:var(--w);left:calc(clamp(44px,13%,130px) + clamp(68px,13vw,118px) - 6px);bottom:calc(var(--w) * -1)}
 .hero .dz.glass{--w:clamp(62px,15vw,104px);width:var(--w);left:50%;translate:-50% 0;bottom:calc(var(--w) * -.62)}
 /* Phones: as full as the wide layout, with the text kept clear. The card gets more room at the top
    and sides, the flowers hug its edges, and the drinks move apart so blooms fit between them. */
@@ -181,7 +182,8 @@
   .hero .dz.row-bottom{width:clamp(150px,44%,200px);left:-10px}
   [data-look="disco"] .hero .dz.row-mid{display:none}
   .hero .dz.sunrise{--w:66px;left:calc(50% - 22px)}
-  .hero .dz.glass{left:calc(50% + 60px)}
+  .hero .dz.colada{--w:44px;left:calc(50% + 38px)}
+  .hero .dz.glass{left:calc(50% + 104px)}
 }
 /* Narrow phones: the side columns sit a little further out so long names stay clear of the leaves */
 @media (max-width:400px){
