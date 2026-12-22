@@ -144,7 +144,7 @@
 /* A cascade of flowers down the card's left edge, between the corner clusters */
 .hero .dz.side{height:80%;width:auto;aspect-ratio:110/620;left:clamp(-40px,-3.6vw,-20px);top:50%;translate:0 -50%}
 /* A second column, for phones only (see below) */
-.hero .dz.side2,.hero .dz.rside,.hero .dz.rside2{display:none}
+.hero .dz.side2{display:none}
 /* Rows of flowers along the top edge (toward the mirror ball) and the bottom edge (around the drinks) */
 .hero .dz.row-top{width:clamp(150px,34%,300px);left:clamp(70px,20%,190px);top:0;translate:0 -50%}
 .hero .dz.row-bottom{width:clamp(140px,28%,260px);left:calc(50% + clamp(44px,8vw,80px));bottom:0;translate:0 50%}
@@ -167,13 +167,10 @@
   [data-look="disco"] .hero-card .count{margin-block:14px 16px}
   [data-look="disco"] .hero-card{padding-bottom:clamp(50px,7svh,80px)}
   [data-look="disco"] .hero h1{font-size:clamp(36px,10.6vw,52px)}
-  /* A tidy frame on phones: matching flower columns down both sides (the right one mirrored), a row
-     along the top to the mirror ball, and the drinks row along the bottom. The corner clusters would
-     pile onto the columns and reach the text, so they're left out here. */
+  /* Phones: a flower column down the left side, a row along the top to the mirror ball, and the drinks
+     row along the bottom; the right side stays clean. The corner clusters would pile onto the column
+     and reach the text, so they're left out here. */
   [data-look="disco"] .hero .dz:is(.tl,.tr,.bl,.br){display:none}
-  [data-look="disco"] .hero .dz:is(.rside,.rside2){display:block;height:auto;width:78px;right:-46px}
-  .hero .dz.rside{top:70px;scale:-1 1}
-  .hero .dz.rside2{bottom:40px;scale:-1 -1}
   /* The card is taller than one column here: one hangs from the top flowers, a second rises from
      the bottom ones, and they overlap in the middle so there's no gap */
   .hero .dz.side{height:auto;width:78px;left:-46px;top:-20px;translate:none}
@@ -187,12 +184,10 @@
 /* Narrow phones: the side columns sit a little further out so long names stay clear of the leaves */
 @media (max-width:400px){
   [data-look="disco"] .hero .dz:is(.side,.side2){left:-54px}
-  [data-look="disco"] .hero .dz:is(.rside,.rside2){right:-54px}
   [data-look="disco"] .hero h1{font-size:clamp(34px,10.2vw,52px)}
 }
 @media (max-width:370px){
   [data-look="disco"] .hero .dz:is(.side,.side2){left:-62px}
-  [data-look="disco"] .hero .dz:is(.rside,.rside2){right:-62px}
 }
 
 /* Doors: the marble spans both doors, the mirror ball splits down the seam, flowers in the outer corners */
