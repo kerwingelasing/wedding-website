@@ -167,9 +167,11 @@
   [data-look="disco"] .hero .dz.citrus{--cw:clamp(90px,10vw,124px);width:var(--cw);left:calc(var(--cw) * -.5)}
   [data-look="disco"] .hero .dz.row-top{width:clamp(220px,42%,300px);left:0;top:8px}
   [data-look="disco"] .hero .dz.row-bottom{width:clamp(210px,42%,300px);left:-14px}
-  [data-look="disco"] .hero .dz.sunrise{--w:96px;left:calc(50% - 24px)}
-  [data-look="disco"] .hero .dz.colada{z-index:5;--w:76px;left:calc(50% + 32px);bottom:calc(var(--w) * -.9)}
-  [data-look="disco"] .hero .dz.glass{--w:92px;left:calc(50% + 126px)}
+  /* The drinks start right where the bottom flowers end */
+  [data-look="disco"] .hero .dz:is(.sunrise,.colada,.glass){--x:calc(clamp(210px,42%,300px) - 44px)}
+  [data-look="disco"] .hero .dz.sunrise{--w:96px;left:var(--x)}
+  [data-look="disco"] .hero .dz.colada{z-index:5;--w:76px;left:calc(var(--x) + 56px);bottom:calc(var(--w) * -.9)}
+  [data-look="disco"] .hero .dz.glass{--w:92px;left:calc(var(--x) + 150px)}
 }
 /* Phones: as full as the wide layout, with the text kept clear. The card gets more room at the top
    and sides, the flowers hug its edges, and the drinks move apart so blooms fit between them. */
