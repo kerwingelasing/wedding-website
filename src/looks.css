@@ -181,7 +181,7 @@
   .hero .dz.row-bottom{width:clamp(150px,44%,200px);left:-10px}
   [data-look="disco"] .hero .dz.row-mid{display:none}
   .hero .dz.sunrise{--w:66px;left:calc(50% - 22px)}
-  .hero .dz.glass{left:calc(50% + 76px)}
+  .hero .dz.glass{left:calc(50% + 60px)}
 }
 /* Narrow phones: the side columns sit a little further out so long names stay clear of the leaves */
 @media (max-width:400px){
